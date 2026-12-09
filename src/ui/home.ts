@@ -50,7 +50,7 @@ export const homeScreen: Screen = (app, root) => {
     el("main", { class: "screen home" }, [
       el("div", { class: "ambient-wheel", attrs: { "aria-hidden": "true" } }),
       el("header", { class: "home-top" }, [total]),
-      el("div", { class: "home-center" }, [title.node, el("p", { class: "tagline", text: "Putar roda sandi, pecahkan pesan rahasia, jadi agen andalan!" }), menu]),
+      el("div", { class: "home-center" }, [title.node, el("p", { class: "tagline", text: "Hitung kuncinya, isi huruf aslinya, jadi agen andalan!" }), menu]),
     ]),
   );
   play.focus();

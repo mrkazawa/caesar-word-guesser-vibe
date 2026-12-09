@@ -1,11 +1,16 @@
-/* Game layout: one scrolling column on phones; board beside the wheel on wide screens. */
+/*
+ * Game layout: the board (HUD, clues, message, reference) scrolls on its
+ * own and the keyboard is docked under it, so the keyboard never covers a
+ * slot. On wide screens the dock sits beside the board.
+ */
 .screen.game {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  min-height: 100dvh;
+  gap: 8px;
+  height: 100dvh;
   padding: max(8px, env(safe-area-inset-top)) 12px 0;
+  overflow: hidden;
 }
 
 .screen.game > *,
@@ -15,17 +20,31 @@
 }
 
 .play-area {
-  display: grid;
+  display: flex;
   flex: 1;
-  gap: 12px;
-  align-content: start;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
 }
 
 .board {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
+  min-height: 0;
   min-width: 0;
+  padding: 4px 2px 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.dock {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
 }
 
 @media (min-width: 900px) {
@@ -34,25 +53,45 @@
   }
 
   .play-area {
-    grid-template-columns: minmax(0, 1.35fr) minmax(22rem, 1fr);
-    grid-template-rows: 1fr auto;
-    align-items: start;
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(22rem, 1fr);
+    gap: 20px;
   }
 
-  .tool .wheel {
-    width: clamp(20rem, 64dvh, 34rem);
+  .dock {
+    justify-content: center;
+    padding-bottom: 20px;
   }
 
-  .play-area > .actions {
-    grid-column: 1 / -1;
+  /* Centred in the screen's height when it fits; auto margins drop to 0 once it scrolls. */
+  .board > :first-child {
+    margin-top: auto;
+  }
+
+  .board > :last-child {
+    margin-bottom: auto;
+  }
+
+  .table-cipher,
+  .strip-row .strip-cell {
+    font-size: 1.375rem;
   }
 }
 
 /* HUD */
 .hud {
   display: grid;
+  flex: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.hud.cells-3 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+}
+
+.hud-key .hud-value {
+  color: var(--gold);
 }
 
 .hud-cell {
@@ -60,8 +99,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 72px;
-  padding: 6px 4px;
+  min-height: 52px;
+  padding: 2px 4px;
   border-radius: var(--radius-sm);
   background: rgb(255 255 255 / 0.05);
   box-shadow: inset 0 0 0 1px var(--line);
@@ -73,7 +112,7 @@
 }
 
 .hud-value {
-  font-size: var(--fs-num);
+  font-size: 1.5rem;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
   color: var(--text);
@@ -83,20 +122,22 @@
   color: var(--danger);
 }
 
-.hud-cell.par .hud-value {
-  color: var(--star);
+.hud-lives {
+  letter-spacing: 2px;
+  color: var(--danger);
 }
 
-/* Clues: the printed key, cribs and hinted letters */
+/* Clues: the key (or that it is secret) and the leaked letters */
+.clue[hidden] {
+  display: none;
+}
+
 .clue {
-  padding: 10px 14px;
+  flex: none;
+  padding: 8px 14px;
   border-radius: var(--radius-sm);
   background: rgb(255 194 61 / 0.08);
   box-shadow: inset 3px 0 0 var(--gold);
-}
-
-.clue[hidden] {
-  display: none;
 }
 
 .clue-line {
@@ -106,7 +147,7 @@
 }
 
 .clue-line + .clue-line {
-  margin-top: 4px;
+  margin-top: 2px;
 }
 
 .clue-note {
@@ -115,13 +156,14 @@
   line-height: 1.4;
 }
 
-/* The message: cipher letter over decoded letter, word by word */
+/* The message: each cipher letter over the slot for its plain letter */
 .message {
   display: flex;
+  flex: none;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 12px 18px;
-  padding: 14px 8px;
+  gap: 10px 18px;
+  padding: 12px 8px;
   border-radius: var(--radius);
   background: rgb(0 0 0 / 0.22);
   box-shadow: inset 0 0 0 1px var(--line);
@@ -138,76 +180,106 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   gap: 2px;
   width: var(--tile, 40px);
-  min-height: max(64px, calc(var(--tile, 40px) * 1.45));
-  padding: 4px 0 6px;
+  /* Height also in messageView.ts (MIN_TILE_HEIGHT_PX, TILE_HEIGHT_RATIO). */
+  min-height: max(56px, calc(var(--tile, 40px) * 1.5));
+  padding: 4px 0;
   border-radius: 10px;
   background: var(--surface-2);
   box-shadow: inset 0 0 0 1px var(--line);
   transition: transform 0.15s var(--ease-pop), background 0.15s;
+  scroll-margin: 12px;
 }
 
 .tile-cipher {
-  font-size: max(var(--fs-min), calc(var(--tile, 40px) * 0.34));
-  font-weight: 600;
+  font-size: max(var(--fs-min), calc(var(--tile, 40px) * 0.4));
+  font-weight: 700;
   line-height: 1;
-  color: var(--muted);
+  color: var(--gold);
 }
 
-.tile-plain {
+/* The slot: an underline until a letter is in it. */
+.tile-slot {
+  display: grid;
+  place-items: center;
+  width: 78%;
+  min-height: calc(max(1.25rem, var(--tile, 40px) * 0.55) * 1.2);
+  border-bottom: 3px solid rgb(255 255 255 / 0.35);
   font-size: max(1.25rem, calc(var(--tile, 40px) * 0.55));
   font-weight: 700;
   line-height: 1.1;
 }
 
+.tile.filled .tile-slot {
+  border-bottom-color: transparent;
+  color: var(--text);
+}
+
 .message.wheels-2 .tile.wheel-0 {
-  box-shadow: inset 0 -4px 0 var(--wheel-0), inset 0 0 0 1px var(--line);
+  box-shadow: inset 0 -5px 0 var(--wheel-0), inset 0 0 0 1px var(--line);
 }
 
 .message.wheels-2 .tile.wheel-1 {
-  box-shadow: inset 0 -4px 0 var(--wheel-1), inset 0 0 0 1px var(--line);
+  box-shadow: inset 0 -5px 0 var(--wheel-1), inset 0 0 0 1px var(--line);
 }
 
-.tile.known {
-  outline: 2px dashed var(--gold);
+.tile.given {
+  outline: 2px solid var(--gold);
   outline-offset: -2px;
 }
 
-.tile.known-ok {
-  outline-style: solid;
-}
-
-.tile.known-ok .tile-plain {
+.tile.hinted .tile-slot {
   color: var(--gold);
 }
 
 .tile.twin {
-  background: rgb(61 224 192 / 0.18);
+  background: rgb(61 224 192 / 0.16);
 }
 
 .tile.selected {
-  transform: translateY(-4px);
-  background: var(--teal);
-  outline: none;
+  transform: translateY(-3px);
+  background: rgb(61 224 192 / 0.28);
+  outline: 3px solid var(--teal);
+  outline-offset: -3px;
 }
 
-.tile.selected .tile-cipher,
-.tile.selected .tile-plain {
-  color: #00261f;
+.tile.selected .tile-slot {
+  border-bottom-color: var(--teal);
+  animation: caret 1s steps(2) infinite;
 }
 
-.tile.solved .tile-plain {
+@keyframes caret {
+  50% { border-bottom-color: transparent; }
+}
+
+.tile.wrong .tile-slot {
+  color: var(--danger);
+  text-decoration: line-through;
+  border-bottom-color: var(--danger);
+}
+
+.tile.shake {
+  animation: shake 0.4s ease;
+  background: rgb(255 107 138 / 0.3);
+}
+
+.tile.revealed .tile-slot {
+  color: var(--danger);
+  border-bottom-color: transparent;
+}
+
+.tile.solved .tile-slot {
   color: var(--ok);
 }
 
 .tile.flash {
-  animation: flash 0.8s ease;
+  animation: flash 0.6s ease;
 }
 
 @keyframes flash {
-  30% { transform: scale(1.15); background: var(--gold); }
+  30% { transform: scale(1.12); background: rgb(91 227 138 / 0.45); }
 }
 
 .message.opened .tile {
@@ -217,6 +289,115 @@
 
 @keyframes tile-open {
   40% { transform: rotateX(90deg); }
+}
+
+/* References: Mudah's table, Sedang's strip */
+.aid {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.aid-title {
+  font-size: var(--fs-min);
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.aid-note {
+  margin: 0;
+  font-size: var(--fs-min);
+  color: var(--muted);
+}
+
+.cipher-table {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.table-row,
+.strip-row {
+  display: grid;
+  grid-template-columns: repeat(13, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.table-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2px 0;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.04);
+}
+
+.table-plain {
+  font-size: var(--fs-min);
+  color: var(--muted);
+}
+
+.table-cipher {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.table-col.blank .table-cipher {
+  color: var(--danger);
+}
+
+.cipher-table.wheel-1 .aid-title {
+  color: var(--wheel-1);
+}
+
+/* A ruler, not a second keyboard: flat cells with a tick line under them. */
+.strip-row {
+  gap: 0;
+}
+
+.strip-cell {
+  min-height: var(--tap);
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: transparent;
+  box-shadow: inset 0 -3px 0 rgb(61 224 192 / 0.35), inset 1px 0 0 rgb(255 255 255 / 0.06);
+}
+
+.strip-cell.start {
+  color: var(--gold);
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+
+.strip-cell.marker {
+  border-radius: 6px;
+  color: #00261f;
+  background: var(--teal);
+}
+
+.strip-controls {
+  display: grid;
+  grid-template-columns: 4rem 1fr 4rem;
+  align-items: center;
+  gap: 8px;
+}
+
+.strip-count {
+  margin: 0;
+  text-align: center;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.strip-step {
+  min-height: var(--tap);
+  font-size: 1.25rem;
 }
 
 /* Letter counts */
@@ -255,7 +436,7 @@
   align-items: center;
   justify-content: flex-end;
   width: 48px;
-  height: 7.5rem;
+  height: 6rem;
   padding: 4px 0;
   border-radius: 10px;
   background: rgb(255 255 255 / 0.04);
@@ -287,239 +468,72 @@
   box-shadow: inset 0 0 0 2px var(--teal);
 }
 
-/* The wheel and the guess pad share one spot */
-.tool {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-}
-
-.wheel-tabs {
+/* The keyboard */
+.keyboard {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  width: 100%;
-  max-width: 26rem;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 5px;
 }
 
-.wheel-tabs[hidden],
-.wheel[hidden],
-.pad[hidden] {
-  display: none;
-}
-
-.wheel-tab {
+.kb-key {
   min-height: var(--tap);
-  border-radius: var(--radius-sm);
-  font-size: var(--fs-min);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  background: rgb(255 255 255 / 0.06);
-  box-shadow: inset 0 -4px 0 var(--c), inset 0 0 0 1px var(--line);
-}
-
-.wheel-tab.wheel-0 { --c: var(--wheel-0); }
-.wheel-tab.wheel-1 { --c: var(--wheel-1); }
-
-.wheel-tab.active {
-  color: #10162a;
-  background: var(--c);
-}
-
-.wheel {
-  --ring: var(--wheel-0);
-  width: clamp(16.25rem, min(88vw, 48dvh), 24rem);
-  touch-action: none;
-  cursor: grab;
-}
-
-.wheel[data-wheel="1"] {
-  --ring: var(--wheel-1);
-}
-
-.wheel-svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  font-family: var(--font);
-  user-select: none;
-}
-
-.outer-disc {
-  fill: var(--surface-2);
-  stroke: var(--gold);
-  stroke-width: 3;
-}
-
-.plain-letter {
-  fill: var(--text);
-  font-weight: 600;
-  transition: fill 0.2s;
-}
-
-.plain-letter.match {
-  fill: var(--gold);
-  font-weight: 700;
-}
-
-.inner-ring {
-  transform-box: view-box;
-  transform-origin: 50% 50%;
-  transition: transform 0.3s var(--ease-pop);
-}
-
-.inner-disc {
-  fill: #2b2258;
-  stroke: var(--ring);
-  stroke-width: 3;
-}
-
-.cipher-letter {
-  fill: #9d93c4;
-  font-weight: 500;
-}
-
-.cipher-letter.used {
-  fill: var(--ring);
-  font-weight: 700;
-}
-
-.cipher-letter.selected {
-  fill: #fff;
-  paint-order: stroke;
-  stroke: var(--teal);
-  stroke-width: 5px;
-}
-
-.wheel-pointer {
-  fill: var(--gold);
-}
-
-.hub {
-  fill: var(--bg);
-  stroke: var(--line);
-}
-
-.hub-label {
-  fill: var(--muted);
-  font-size: 20px;
-}
-
-.hub-number {
-  fill: var(--gold);
-  font-size: 44px;
-  font-weight: 700;
-}
-
-.wheel.solved .hub-number {
-  fill: var(--ok);
-}
-
-.pad {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  max-width: 30rem;
-  padding: 12px;
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: inset 0 0 0 2px var(--teal);
-  animation: screen-in 0.25s ease both;
-}
-
-/* Kept clear of the sticky action bar when scrolled into view. */
-.pad {
-  scroll-margin-bottom: 96px;
-}
-
-.pad-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  width: 100%;
-}
-
-.pad-prompt {
-  margin: 0;
-  line-height: 1.4;
-}
-
-.pad-letter {
-  display: inline-grid;
-  place-items: center;
-  min-width: 2rem;
-  padding: 0 6px;
-  border-radius: 8px;
-  color: #00261f;
-  background: var(--teal);
-}
-
-.pad-grid {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 6px;
-  width: 100%;
-}
-
-@media (min-width: 520px) {
-  .pad-grid {
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-  }
-}
-
-.pad-key {
-  position: relative;
-  min-height: 50px;
   border-radius: 10px;
-  font-size: 1.25rem;
+  font-size: 1.375rem;
   font-weight: 700;
+  color: var(--text);
   background: var(--surface-2);
-  box-shadow: inset 0 0 0 1px var(--line);
+  box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.35), inset 0 0 0 1px var(--line);
+  touch-action: manipulation;
+  transition: transform 0.08s, background 0.15s;
 }
 
-.pad-key:hover {
+.kb-key:hover {
   background: #342a66;
 }
 
-.pad-key.common::after {
-  content: "";
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
+.kb-key:active {
+  transform: scale(0.92);
+}
+
+.kb-key.tried {
+  color: var(--danger);
+  text-decoration: line-through;
+  opacity: 0.7;
+}
+
+.kb-erase {
+  color: var(--accent-ink);
   background: var(--gold);
 }
 
-/* Bottom action bar: always in reach on a phone */
+.kb-key:disabled {
+  opacity: 0.45;
+}
+
+@media (min-width: 900px) {
+  .kb-key {
+    min-height: 60px;
+  }
+}
+
+/* Buttons under the keyboard */
 .actions {
-  position: sticky;
-  bottom: 0;
-  z-index: 5;
   display: flex;
   justify-content: center;
   gap: 8px;
-  margin-top: auto;
-  padding: 12px 0 max(10px, env(safe-area-inset-bottom));
-  background: linear-gradient(180deg, transparent, var(--bg-deep) 28%);
 }
 
 .action-btn {
   display: flex;
-  flex-direction: column;
+  flex: 1;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  min-width: 60px;
-  min-height: 60px;
+  gap: 8px;
+  max-width: 14rem;
+  min-height: 52px;
   padding: 4px 6px;
   border-radius: var(--radius-sm);
-  font-size: var(--fs-min);
+  font-size: var(--fs-btn);
   font-weight: 600;
   line-height: 1.1;
   color: var(--text);
@@ -539,23 +553,6 @@
 
 .action-btn:active {
   transform: scale(0.93);
-}
-
-.turn-btn {
-  flex: 1;
-  max-width: 11rem;
-  min-height: 60px;
-  padding-inline: 0.6em;
-  font-size: 1.375rem;
-}
-
-.turn-btn svg {
-  width: 1.5rem;
-  height: 1.5rem;
-}
-
-.turn-btn:disabled {
-  opacity: 0.5;
 }
 
 @keyframes tick {

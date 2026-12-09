@@ -1,5 +1,5 @@
-import { wheelStream } from "../core/build.ts";
 import { countLetters } from "../core/frequency.ts";
+import { wheelStream } from "../core/keys.ts";
 import type { Puzzle } from "../core/puzzle.ts";
 import { el } from "./dom.ts";
 
@@ -10,14 +10,14 @@ const PERCENT = 100;
 
 /**
  * Letter counts of the cipher text, tallest first, one chart per wheel. A
- * bar is a button: tapping it picks that cipher letter for a guess.
+ * bar is a button: tapping it picks an empty slot with that cipher letter.
  */
 export class FrequencyView {
   readonly root: HTMLElement;
   private readonly bars: { letter: string; wheel: number; button: HTMLButtonElement }[] = [];
 
   constructor(puzzle: Puzzle, onPick: (letter: string, wheel: number) => void) {
-    const wheels = puzzle.wheelCount;
+    const wheels = puzzle.source.keys.length;
     const limit = wheels === 1 ? BARS_ONE_WHEEL : BARS_TWO_WHEELS;
     const charts = Array.from({ length: wheels }, (_, wheel) => {
       const counts = countLetters(wheelStream(puzzle.source.cipher, wheel, wheels)).slice(0, limit);
@@ -31,7 +31,7 @@ export class FrequencyView {
         this.bars.push({ letter, wheel, button });
         return button;
       });
-      const title = wheels === 1 ? "Huruf sandi terbanyak" : `Roda ${wheel + 1}`;
+      const title = wheels === 1 ? "Huruf sandi terbanyak" : `Kunci ${wheel + 1}`;
       return el("div", { class: `freq-chart wheel-${wheel}` }, [el("small", { class: "freq-title", text: title }), el("div", { class: "freq-bars" }, bars)]);
     });
     this.root = el("section", { class: `clue freq wheels-${wheels}` }, [

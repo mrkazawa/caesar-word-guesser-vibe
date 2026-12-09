@@ -10,8 +10,8 @@ interface Toggle {
 }
 
 const TOGGLES: readonly Toggle[] = [
-  { key: "sound", label: "Suara", hint: "Bunyi klik roda dan nada saat pesan terbuka" },
-  { key: "reduceMotion", label: "Kurangi animasi", hint: "Roda dan huruf langsung berubah tanpa animasi" },
+  { key: "sound", label: "Suara", hint: "Bunyi huruf, salah ketik, dan nada saat pesan terbuka" },
+  { key: "reduceMotion", label: "Kurangi animasi", hint: "Huruf langsung muncul tanpa animasi" },
 ];
 
 /** Applies settings that live on the page itself rather than in a screen. */
@@ -34,7 +34,7 @@ function toggleRow(app: App, toggle: Toggle): HTMLElement {
 function confirmReset(app: App): void {
   openModal({
     title: "Reset progres?",
-    body: [el("p", { class: "modal-text", text: "Semua bintang, rekor langkah dan waktu di perangkat ini akan dihapus. Tidak bisa dibatalkan." })],
+    body: [el("p", { class: "modal-text", text: "Semua bintang, rekor kesalahan dan waktu di perangkat ini akan dihapus. Tidak bisa dibatalkan." })],
     actions: [
       {
         label: "Ya, reset",

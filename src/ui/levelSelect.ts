@@ -22,7 +22,7 @@ function chapterTab(app: App, chapter: number, active: boolean): HTMLButtonEleme
   const earned = chapterStars(app, chapter);
   const possible = spec.levels.length * MAX_STARS;
   const tab = el("button", { class: `chapter-tab${active ? " active" : ""}${unlocked ? "" : " locked"}`, attrs: { type: "button", role: "tab", "aria-selected": String(active) } }, [
-    el("span", { class: "tab-number", text: `Bab ${chapter + 1}` }),
+    el("span", { class: "tab-number", text: `Bab ${chapter + 1} · ${spec.style}` }),
     el("strong", { text: spec.name }),
     el("span", { class: "tab-progress" }, [el("span", { class: "bar" }, [el("i", { attrs: { style: `width:${(earned / possible) * 100}%` } })]), el("small", { html: ICONS.star }, [`${earned}/${possible}`])]),
   ]);
@@ -56,7 +56,7 @@ function levelCard(app: App, level: Level, index: number): HTMLButtonElement {
     el("span", { class: "level-title", text: level.title }),
     el("span", { class: "level-preview", text: preview(level) }),
     starRow(stars, MAX_STARS, "stars small"),
-    el("small", { class: "level-par", text: best === undefined ? `Par ${level.par} langkah` : `Terbaik ${best} · Par ${level.par}` }),
+    el("small", { class: "level-par", text: best === undefined ? "★★★ = tanpa salah" : `Terbaik: ${best} salah` }),
   );
   card.addEventListener("click", () => app.go({ name: "play", index }));
   return card;

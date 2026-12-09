@@ -1,14 +1,15 @@
 import type { App, Screen } from "../app.ts";
 import { buzz } from "../audio.ts";
 import { makeChallengeLevel, type ChallengeDuration } from "../core/challenge.ts";
+import { DIFFICULTY_LABEL, type Difficulty } from "../core/difficulty.ts";
 import { MAX_STARS, starsFor } from "../core/level.ts";
 import { seededRng } from "../core/rng.ts";
 import { RunTally, SKIP_PENALTY_MS } from "../core/run.ts";
 import { ICONS, el, formatClock, iconButton, replayClass, starRow } from "./dom.ts";
-import { actionButton } from "./gameScreen.ts";
+import { actionButton, playLayout } from "./gameScreen.ts";
 import { leaderboardList } from "./leaderboardView.ts";
 import { openModal } from "./modal.ts";
-import { onPuzzleKey } from "./puzzleKeys.ts";
+import { HINT_KEY, SECOND_KEY, onPuzzleKey } from "./puzzleKeys.ts";
 import { PuzzlePlay } from "./puzzlePlay.ts";
 
 const MS_PER_SECOND = 1000;
@@ -19,6 +20,8 @@ const WARNING_MS = 10_000;
 /** Pause on an opened message so the score pop is seen before the next one. */
 const NEXT_ROUND_DELAY_MS = 700;
 const FLOAT_MS = 1100;
+/** How long a lost round shows its answer before the next message. */
+const REVEAL_MS = 1600;
 
 function resultMessage(score: number, rank: number | null): string {
   if (score <= 0) return "Skor 0 tidak masuk papan skor.";
@@ -28,6 +31,7 @@ function resultMessage(score: number, rank: number | null): string {
 /** A timed run: message after message until the clock hits zero, then the top 10. */
 class ChallengeRun {
   private readonly app: App;
+  private readonly difficulty: Difficulty;
   private readonly duration: ChallengeDuration;
   private readonly rng = seededRng(Date.now());
   private readonly clock = el("strong", { class: "clock", attrs: { "aria-live": "off" } });
@@ -43,8 +47,9 @@ class ChallengeRun {
   private over = false;
   private closeQuitSheet: (() => void) | null = null;
 
-  constructor(app: App, duration: ChallengeDuration) {
+  constructor(app: App, difficulty: Difficulty, duration: ChallengeDuration) {
     this.app = app;
+    this.difficulty = difficulty;
     this.duration = duration;
     this.clock.textContent = formatClock(duration * MS_PER_SECOND);
   }
@@ -83,7 +88,7 @@ class ChallengeRun {
   }
 
   onKey(event: KeyboardEvent): void {
-    if (event.key === "Escape" && !this.play?.isPadOpen) {
+    if (event.key === "Escape") {
       event.preventDefault();
       this.quit();
       return;
@@ -109,13 +114,16 @@ class ChallengeRun {
   private nextRound(): void {
     if (this.over || !this.tally) return;
     this.play?.dispose();
-    const level = makeChallengeLevel(this.rng, this.tally.solved, this.round);
-    const play = new PuzzlePlay(level, { sound: this.app.sound, reduceMotion: this.app.progress.settings.reduceMotion }, { onOpened: (opened) => this.scoreRound(starsFor(opened.level.par, opened.puzzle.cost)), onSolved: () => this.afterUnlock() });
+    const level = makeChallengeLevel(this.rng, this.difficulty, this.tally.solved, this.round);
+    const play = new PuzzlePlay(level, { sound: this.app.sound, reduceMotion: this.app.progress.settings.reduceMotion }, {
+      onOpened: (opened) => this.scoreRound(starsFor(opened.puzzle.cost)),
+      onSolved: () => this.afterUnlock(),
+      onFailed: (failed) => this.lostRound(failed),
+    });
     this.play = play;
-    this.counter.textContent = `Pesan ${this.round + 1} · Tingkat ${this.tally.tier + 1}`;
-    const [back, forward] = play.turnButtons;
-    const actions = el("div", { class: "actions" }, [actionButton(ICONS.skip, "Lewati", "S", () => this.skip()), actionButton(ICONS.hint, "Petunjuk", "H", () => play.showHint()), back, forward]);
-    this.stage.replaceChildren(el("div", { class: "play-area" }, [el("div", { class: "board" }, play.boardParts()), play.tool, actions]));
+    this.counter.textContent = `${DIFFICULTY_LABEL[this.difficulty]} · #${this.round + 1} · Tingkat ${this.tally.tier + 1}`;
+    const actions = el("div", { class: "actions" }, [actionButton(ICONS.skip, "Lewati", SECOND_KEY, () => this.skip()), actionButton(ICONS.hint, "Petunjuk", HINT_KEY, () => play.showHint())]);
+    this.stage.replaceChildren(playLayout(play, actions));
     replayClass(this.stage, "enter");
     window.scrollTo(0, 0);
   }
@@ -132,6 +140,15 @@ class ChallengeRun {
     buzz(20);
     this.floatText(`+${points}`, "gain", starRow(stars, MAX_STARS, "stars small"));
     if (this.tally.tier > tier) this.later(() => this.floatText(`Tingkat ${tier + 2}!`, "miss"), FLOAT_MS);
+  }
+
+  /** Out of lives: no points, the answer is shown, then the next message. */
+  private lostRound(play: PuzzlePlay): void {
+    if (this.over) return;
+    play.revealAnswer();
+    this.floatText("Nyawa habis · 0", "miss");
+    this.round += 1;
+    this.later(() => this.nextRound(), REVEAL_MS);
   }
 
   private afterUnlock(): void {
@@ -165,7 +182,7 @@ class ChallengeRun {
     this.stage.classList.add("ended");
     this.app.sound.lose();
     const entry = { name: this.app.leaderboard.playerName, score: this.tally.score, solved: this.tally.solved, at: Date.now() };
-    const rank = this.app.leaderboard.submit(this.duration, entry);
+    const rank = this.app.leaderboard.submit(this.difficulty, this.duration, entry);
     this.showResults(entry.at, rank);
   }
 
@@ -176,14 +193,14 @@ class ChallengeRun {
       className: "challenge-results",
       body: [
         el("p", { class: "final-score", text: tally.score.toLocaleString("id-ID") }),
-        el("p", { class: "modal-text", text: `${tally.solved} pesan terbuka · ${tally.skipped} dilewati · ${formatClock(this.duration * MS_PER_SECOND)}` }),
+        el("p", { class: "modal-text", text: `${tally.solved} pesan terbuka · ${tally.skipped} dilewati · ${DIFFICULTY_LABEL[this.difficulty]} · ${formatClock(this.duration * MS_PER_SECOND)}` }),
         el("p", { class: rank ? "badge-new" : "modal-text", text: resultMessage(tally.score, rank) }),
         el("h3", { class: "board-title", html: ICONS.trophy }, ["10 Besar"]),
-        leaderboardList(this.app.leaderboard.top(this.duration), at),
+        leaderboardList(this.app.leaderboard.top(this.difficulty, this.duration), at),
       ],
       actions: [
-        { label: "Main lagi", kind: "primary", icon: ICONS.bolt, run: () => this.app.go({ name: "challenge-play", duration: this.duration }) },
-        { label: "Papan Skor", icon: ICONS.scores, run: () => this.app.go({ name: "scores", duration: this.duration }) },
+        { label: "Main lagi", kind: "primary", icon: ICONS.bolt, run: () => this.app.go({ name: "challenge-play", difficulty: this.difficulty, duration: this.duration }) },
+        { label: "Papan Skor", icon: ICONS.scores, run: () => this.app.go({ name: "scores", difficulty: this.difficulty, duration: this.duration }) },
         { label: "Beranda", icon: ICONS.grid, run: () => this.app.go({ name: "home" }) },
       ],
     });
@@ -211,9 +228,9 @@ class ChallengeRun {
 }
 
 export const challengePlayScreen =
-  (duration: ChallengeDuration): Screen =>
+  (difficulty: Difficulty, duration: ChallengeDuration): Screen =>
   (app, root) => {
-    const run = new ChallengeRun(app, duration);
+    const run = new ChallengeRun(app, difficulty, duration);
     root.append(run.layout());
     const onKey = (event: KeyboardEvent): void => run.onKey(event);
     document.addEventListener("keydown", onKey);

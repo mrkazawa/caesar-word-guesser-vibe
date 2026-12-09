@@ -80,8 +80,15 @@
 
 .duration-chips {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
   gap: 8px;
+}
+
+.difficulty-help {
+  margin: 0;
+  line-height: 1.4;
+  color: var(--muted);
 }
 
 .duration-chip {

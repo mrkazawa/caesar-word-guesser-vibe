@@ -1,92 +1,167 @@
 import { describe, expect, it } from "vitest";
-import { deductions } from "../src/core/build.ts";
-import { decrypt, encrypt, wheelsOfLetters } from "../src/core/caesar.ts";
-import { bestShiftByFrequency, countLetters, uniqueTopLetter } from "../src/core/frequency.ts";
-import { HINT_COST, MAX_STARS, reachableStars, starsFor, type Level } from "../src/core/level.ts";
+import { makeLevel } from "../src/core/build.ts";
+import { decrypt, encrypt, shiftBetween, wheelsOfLetters } from "../src/core/caesar.ts";
+import { countLetters, uniqueTopLetter } from "../src/core/frequency.ts";
+import { cluesDetermineKeys, keyCandidates, keyLabel } from "../src/core/keys.ts";
+import { MAX_STARS, MISTAKE_BUDGET, SULIT_LIVES, starsFor, type Tools } from "../src/core/level.ts";
 import { Puzzle } from "../src/core/puzzle.ts";
-import { replay, solve } from "../src/core/solver.ts";
-import { LEVELS } from "../src/levels.ts";
+import { CHAPTERS } from "../src/data/chapters.ts";
 import { buildLevels } from "../src/data/levelset.ts";
-import { playMoves } from "./helpers.ts";
+import { LEVELS } from "../src/levels.ts";
+import { solveByReasoning } from "./helpers.ts";
+
+const SULIT: Tools = { showKey: false, aid: "none", frequency: true, lives: SULIT_LIVES };
+const MUDAH: Tools = { showKey: true, aid: "table", frequency: false, lives: 0 };
+
+function level(plain: string, keys: number[], tools: Tools, cribs: { at: number; text: string }[] = []) {
+  return makeLevel({ id: "t", chapter: 0, number: 1, title: "t", plain, keys, tools, cribs });
+}
 
 describe("caesar", () => {
-  it("shifts letters round the alphabet and keeps spaces", () => {
-    expect(encrypt("HALO", [3])).toBe("KDOR");
-    expect(encrypt("XYZ A", [3])).toBe("ABC D");
-    expect(decrypt("KDOR", [3])).toBe("HALO");
+  it("shifts letters, leaves spaces, and undoes itself", () => {
+    expect(encrypt("HALO DUNIA", [3])).toBe("KDOR GXQLD");
+    expect(decrypt(encrypt("HALO DUNIA", [3, 8]), [3, 8])).toBe("HALO DUNIA");
+    expect(shiftBetween("A", "D")).toBe(3);
+    expect(wheelsOfLetters("AB C", 2)).toEqual([0, 1, -1, 0]);
   });
 
-  it("alternates wheels per letter, skipping spaces", () => {
-    expect(wheelsOfLetters("AB CD", 2)).toEqual([0, 1, -1, 0, 1]);
-    expect(encrypt("AA AA", [1, 2])).toBe("BC BC");
-    expect(decrypt(encrypt("HALO TEMAN", [3, 8]), [3, 8])).toBe("HALO TEMAN");
-  });
-});
-
-describe("frequency", () => {
-  it("counts letters, most frequent first", () => {
-    expect(countLetters("ABA C")[0]).toEqual({ letter: "A", count: 2 });
+  it("counts letters, tallest first, and names a unique leader", () => {
+    expect(countLetters("ABA")[0]).toEqual({ letter: "A", count: 2 });
     expect(uniqueTopLetter("ABAB")).toBeNull();
   });
 
-  it("finds the key of a long Indonesian message by chi-squared", () => {
-    const plain = "KECERDASAN BUATAN BELAJAR DARI DATA DAN JAGA KATA SANDI KAMU";
-    expect(bestShiftByFrequency(encrypt(plain, [11]))).toBe(11);
-  });
-});
-
-describe("solver", () => {
-  it("turns the short way round without guessing", () => {
-    expect(solve([3], false).length).toBe(3);
-    expect(solve([25], false)).toEqual([{ kind: "turn", wheel: 0, step: -1 }]);
-    expect(solve([13], false).length).toBe(13);
-  });
-
-  it("jumps once per wheel when guessing is allowed, unless a turn is as short", () => {
-    expect(solve([17], true).length).toBe(1);
-    expect(solve([5, 20], true).length).toBe(2);
-    expect(replay(2, solve([5, 20], true))).toEqual([5, 20]);
+  it("labels keys the short way round", () => {
+    expect(keyLabel(3)).toBe("+3");
+    expect(keyLabel(25)).toBe("−1");
+    expect(keyLabel(13)).toBe("+13");
   });
 });
 
 describe("stars", () => {
-  it("gives three at par, two near it, one for any opened message", () => {
-    expect(starsFor(3, 3)).toBe(MAX_STARS);
-    expect(starsFor(3, 5)).toBe(2);
-    expect(starsFor(3, 6)).toBe(1);
-    expect(reachableStars(1, 0)).toBe(3);
-    expect(reachableStars(1, 2)).toBe(2);
-  });
-
-  it("charges hints and only reveals letters on wheels still wrong", () => {
-    const puzzle = new Puzzle(LEVELS.find((level) => level.id === "2-2") as Level);
-    const position = puzzle.hint();
-    expect(position).toBeGreaterThan(0);
-    expect(puzzle.cost).toBe(HINT_COST);
-    expect(puzzle.knownLetters().get(position)).toBe("SERVER"[position]);
+  it("give three for no mistakes, two within the budget, one otherwise, none for a lost round", () => {
+    expect(starsFor(0)).toBe(MAX_STARS);
+    expect(starsFor(1)).toBe(2);
+    expect(starsFor(MISTAKE_BUDGET)).toBe(2);
+    expect(starsFor(MISTAKE_BUDGET + 1)).toBe(1);
+    expect(starsFor(0, true)).toBe(0);
   });
 });
 
-describe("levels", () => {
-  it("are 32 in four chapters of eight, and match the generator", () => {
+describe("puzzle (cryptogram rules)", () => {
+  const data = level("DATA", [1], MUDAH);
+
+  it("starts empty: nothing is decoded for the player", () => {
+    const puzzle = new Puzzle(data);
+    expect([0, 1, 2, 3].map((i) => puzzle.shownAt(i))).toEqual([null, null, null, null]);
+    expect(puzzle.isSolved).toBe(false);
+  });
+
+  it("fills every slot with the same cipher letter on a right letter", () => {
+    const puzzle = new Puzzle(data);
+    expect(puzzle.guess(1, "A")).toBe("right");
+    expect(puzzle.shownAt(1)).toBe("A");
+    expect(puzzle.shownAt(3)).toBe("A");
+    expect(puzzle.cost).toBe(0);
+  });
+
+  it("counts a wrong letter once, fills nothing, and ignores filled slots", () => {
+    const puzzle = new Puzzle(data);
+    expect(puzzle.guess(0, "X")).toBe("wrong");
+    expect(puzzle.guess(0, "X")).toBe("repeat");
+    expect(puzzle.mistakes).toBe(1);
+    expect(puzzle.shownAt(0)).toBeNull();
+    expect([...puzzle.triedAt(0)]).toEqual(["X"]);
+    puzzle.guess(1, "A");
+    expect(puzzle.guess(3, "Q")).toBe("ignored");
+    expect(puzzle.mistakes).toBe(1);
+  });
+
+  it("charges a hint like a mistake and fills the asked slot", () => {
+    const puzzle = new Puzzle(data);
+    expect(puzzle.hint(2)).toBe(2);
+    expect(puzzle.shownAt(2)).toBe("T");
+    expect(puzzle.originOf(2)).toBe("hint");
+    expect(puzzle.cost).toBe(1);
+  });
+
+});
+
+describe("puzzle (lives, cribs, moving)", () => {
+  const data = level("DATA", [1], MUDAH);
+
+  it("ends a round with lives after that many mistakes", () => {
+    const puzzle = new Puzzle(data, SULIT_LIVES);
+    for (const letter of ["X", "Y", "Z"]) puzzle.guess(0, letter);
+    expect(puzzle.isFailed).toBe(true);
+    expect(puzzle.livesLeft).toBe(0);
+    expect(puzzle.guess(0, "D")).toBe("ignored");
+  });
+
+  it("fills the leaked letters at the start, and again after a reset", () => {
+    const halo = level("HALO DUNIA", [5], SULIT, [{ at: 0, text: "H" }]);
+    const puzzle = new Puzzle(halo, SULIT_LIVES);
+    expect(puzzle.shownAt(0)).toBe("H");
+    expect(puzzle.originOf(0)).toBe("given");
+    puzzle.guess(1, "Q");
+    puzzle.reset();
+    expect(puzzle.mistakes).toBe(0);
+    expect(puzzle.shownAt(0)).toBe("H");
+  });
+
+  it("moves to the next empty slot, wrapping round and skipping spaces", () => {
+    const puzzle = new Puzzle(level("AB CD", [2], MUDAH));
+    expect(puzzle.nextEmpty(1)).toBe(3);
+    expect(puzzle.nextEmpty(4)).toBe(0);
+    expect(puzzle.nextEmpty(0, -1)).toBe(4);
+  });
+});
+
+describe("fair clues", () => {
+  it("pin a hidden key with one leaked letter", () => {
+    const hidden = level("SANDI", [4], { ...SULIT, frequency: false }, [{ at: 4, text: "I" }]);
+    expect(keyCandidates(hidden, 0)).toEqual([4]);
+  });
+
+  it("refuse a level whose key can't be worked out", () => {
+    expect(() => level("SANDI", [4], { ...SULIT, frequency: false })).toThrow(/pin down/);
+    // KODE has no letter that stands out, so the chart alone proves nothing.
+    expect(() => level("KODE", [4], SULIT)).toThrow(/pin down/);
+  });
+
+  it("refuse clues that already give the whole message away", () => {
+    expect(() => level("AAA", [4], SULIT, [{ at: 0, text: "A" }])).toThrow(/whole message/);
+  });
+});
+
+describe("campaign", () => {
+  it("has 32 levels in 4 chapters of 8, ids unchanged, and the committed JSON is current", () => {
     expect(LEVELS.length).toBe(32);
-    for (let chapter = 0; chapter < 4; chapter++) expect(LEVELS.filter((level) => level.chapter === chapter).length).toBe(8);
-    expect(JSON.parse(JSON.stringify(buildLevels()))).toEqual(LEVELS);
+    expect(CHAPTERS.map((chapter) => chapter.levels.length)).toEqual([8, 8, 8, 8]);
+    expect(LEVELS.map((l) => l.id)).toEqual(CHAPTERS.flatMap((_, c) => Array.from({ length: 8 }, (__, i) => `${c + 1}-${i + 1}`)));
+    expect(buildLevels()).toEqual(LEVELS);
   });
 
-  it.each(LEVELS.map((level) => [level.id, level] as const))("%s is winnable at par and can be reasoned out", (_, level) => {
-    expect(new Puzzle(level).isSolved).toBe(false);
-    expect(deductions(level)).not.toContain(null);
-    expect(level.solution.length).toBe(level.par);
-    expect(solve(level.keys, level.tools.guess).length).toBe(level.par);
-    const puzzle = playMoves(level, level.solution);
+  it.each(LEVELS.map((l) => [l.id, l] as const))("%s: the clues pin every key and reasoning earns ★★★", (_, l) => {
+    expect(cluesDetermineKeys(l)).toBe(true);
+    const puzzle = solveByReasoning(l);
     expect(puzzle.isSolved).toBe(true);
-    expect(starsFor(level.par, puzzle.cost)).toBe(MAX_STARS);
+    expect(starsFor(puzzle.cost)).toBe(MAX_STARS);
   });
 
-  it("starts gentle and ends demanding", () => {
-    expect(LEVELS[0].par).toBe(1);
-    expect(LEVELS.at(-1)?.keys.length).toBe(2);
-    expect(LEVELS.filter((level) => level.coach).map((level) => level.id)).toEqual(["1-1", "1-2", "2-1", "3-1", "4-1", "4-4"]);
+  it("ramps the help down: table, then strip, then key hidden, then lives", () => {
+    const style = (c: number) => LEVELS.filter((l) => l.chapter === c).map((l) => [l.tools.showKey, l.tools.aid, l.tools.lives]);
+    expect(new Set(style(0).map(String))).toEqual(new Set(["true,table,0"]));
+    expect(new Set(style(1).map(String))).toEqual(new Set(["true,strip,0"]));
+    expect(new Set(style(2).map(String))).toEqual(new Set(["false,strip,0"]));
+    expect(new Set(style(3).map(String))).toEqual(new Set([`false,none,${SULIT_LIVES}`]));
+  });
+
+  it("coaches the first two levels and gives every level its cards", () => {
+    expect(LEVELS[0].coach?.some((step) => step.wait?.kind === "guess")).toBe(true);
+    expect(LEVELS[1].coach?.length).toBeGreaterThan(0);
+    for (const l of LEVELS) {
+      expect(l.fact.length, l.id).toBeGreaterThan(0);
+      expect(l.learn.length, l.id).toBeGreaterThan(0);
+    }
   });
 });

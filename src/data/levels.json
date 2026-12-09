@@ -11,39 +11,47 @@
   ],
   "tools": {
    "showKey": true,
-   "guess": false,
-   "frequency": false
+   "aid": "table",
+   "frequency": false,
+   "lives": 0
   },
   "cribs": [],
-  "par": 1,
-  "solution": [
-   {
-    "kind": "turn",
-    "wheel": 0,
-    "step": 1
-   }
-  ],
+  "blanks": [],
   "fact": "Kata data berasal dari bahasa Latin datum, artinya sesuatu yang diberikan.",
-  "learn": "Sandi Caesar menggeser setiap huruf sejauh kunci. Kunci 1 membuat D jadi E, jadi untuk membacanya kamu geser balik 1.",
+  "learn": "Sandi Caesar menggeser setiap huruf sejauh kunci. Kunci +1 membuat D jadi E, jadi untuk membacanya kamu mundur 1.",
   "coach": [
    {
     "title": "Pesan rahasia!",
-    "text": "Baris atas: huruf sandi. Baris bawah: hasil bacaanmu.",
+    "text": "Huruf atas adalah sandi. Kotak di bawahnya untuk huruf aslinya.",
     "focus": "message"
    },
    {
-    "title": "Kuncinya 1",
-    "text": "Setiap huruf sudah digeser 1. D jadi E, A jadi B.",
-    "focus": "key"
+    "title": "Tabel sandi",
+    "text": "Cari huruf sandi di baris Sandi. Huruf aslinya ada tepat di atasnya.",
+    "focus": "table"
    },
    {
-    "title": "Putar rodanya",
-    "text": "Tekan +1 sekali, lalu lihat hurufnya berubah.",
-    "focus": "turn",
+    "title": "Pilih kotak",
+    "text": "Ketuk kotak di bawah huruf B.",
+    "focus": "message",
     "wait": {
-     "kind": "shift",
-     "shift": 1
+     "kind": "select",
+     "letter": "B"
     }
+   },
+   {
+    "title": "Ketik hurufnya",
+    "text": "Di tabel, B ada di bawah A. Ketik A.",
+    "focus": "keyboard",
+    "wait": {
+     "kind": "guess",
+     "letter": "A"
+    }
+   },
+   {
+    "title": "Lihat!",
+    "text": "Semua B ikut terisi A. Sekarang isi sisanya sendiri!",
+    "focus": "message"
    }
   ]
  },
@@ -59,44 +67,24 @@
   ],
   "tools": {
    "showKey": true,
-   "guess": false,
-   "frequency": false
+   "aid": "table",
+   "frequency": false,
+   "lives": 0
   },
   "cribs": [],
-  "par": 3,
-  "solution": [
-   {
-    "kind": "turn",
-    "wheel": 0,
-    "step": 1
-   },
-   {
-    "kind": "turn",
-    "wheel": 0,
-    "step": 1
-   },
-   {
-    "kind": "turn",
-    "wheel": 0,
-    "step": 1
-   }
-  ],
+  "blanks": [],
   "fact": "Julius Caesar memakai geseran 3 untuk surat rahasianya, lebih dari 2.000 tahun lalu.",
   "learn": "Kunci adalah rahasia bersama pengirim dan penerima. Kalau kuncinya tahu, membuka pesan jadi gampang.",
   "coach": [
    {
-    "title": "Hitung langkahmu",
-    "text": "Setiap putaran = 1 langkah. Capai par untuk ★★★.",
+    "title": "Awas salah",
+    "text": "Huruf salah = 1 kesalahan. Tanpa kesalahan, kamu dapat ★★★.",
     "focus": "hud"
    },
    {
-    "title": "Kunci 3",
-    "text": "Tekan +1 tiga kali. Roda dalam ikut berputar.",
-    "focus": "turn",
-    "wait": {
-     "kind": "shift",
-     "shift": 3
-    }
+    "title": "Petunjuk",
+    "text": "Buntu? Petunjuk membuka satu huruf, tapi dihitung 1 kesalahan.",
+    "focus": "hint"
    }
   ]
  },
@@ -112,25 +100,14 @@
   ],
   "tools": {
    "showKey": true,
-   "guess": false,
-   "frequency": false
+   "aid": "table",
+   "frequency": false,
+   "lives": 0
   },
   "cribs": [],
-  "par": 2,
-  "solution": [
-   {
-    "kind": "turn",
-    "wheel": 0,
-    "step": 1
-   },
-   {
-    "kind": "turn",
-    "wheel": 0,
-    "step": 1
-   }
-  ],
+  "blanks": [],
   "fact": "Kata sandi komputer pertama dipakai di kampus MIT tahun 1961, untuk berbagi satu komputer besar.",
-  "learn": "Roda menggeser semua huruf sekaligus. Itu sebabnya satu angka kunci cukup untuk seluruh pesan."
+  "learn": "Satu angka kunci menggeser semua huruf sekaligus. Itu sebabnya satu kunci cukup untuk seluruh pesan."
  },
  {
   "id": "1-4",
@@ -144,33 +121,12 @@
   ],
   "tools": {
    "showKey": true,
-   "guess": false,
-   "frequency": false
+   "aid": "table",
+   "frequency": false,
+   "lives": 0
   },
   "cribs": [],
-  "par": 4,
-  "solution": [
-   {
-    "kind": "turn",
-    "wheel": 0,
-    "step": 1
-   },
-   {
-    "kind": "turn",
-    "wheel": 0,
-    "step": 1
-   },
-   {
-    "kind": "turn",
-    "wheel": 0,
-    "step": 1
-   },
-   {
-    "kind": "turn",
-    "wheel": 0,
-    "step": 1
-   }
-  ],
+  "blanks": [],
   "fact": "Ada Lovelace menulis program komputer pertama tahun 1843, untuk mesin hitung yang belum pernah selesai dibuat.",
   "learn": "Mengenkripsi = geser maju sejauh kunci. Mendekripsi = geser mundur sejauh kunci yang sama."
  },
@@ -178,157 +134,73 @@
   "id": "1-5",
   "chapter": 0,
   "number": 5,
-  "title": "Geser Mundur",
+  "title": "Kotak Kosong",
   "plain": "AMAN",
-  "cipher": "ZLZM",
+  "cipher": "FRFS",
   "keys": [
-   25
+   5
   ],
   "tools": {
    "showKey": true,
-   "guess": false,
-   "frequency": false
+   "aid": "table",
+   "frequency": false,
+   "lives": 0
   },
   "cribs": [],
-  "par": 1,
-  "solution": [
-   {
-    "kind": "turn",
-    "wheel": 0,
-    "step": -1
-   }
+  "blanks": [
+   "N"
   ],
   "fact": "Gembok di kolom alamat browser (https) berarti datamu diacak selama perjalanan.",
-  "learn": "Alfabet itu melingkar. Geser 25 ke depan sama dengan geser 1 ke belakang, jadi −1 sekali sudah cukup."
+  "learn": "Tabel bolong? Hitung sendiri: mundur 5 dari huruf sandinya. Tabel hanya alat bantu, kuncinya yang penting."
  },
  {
   "id": "1-6",
   "chapter": 0,
   "number": 6,
-  "title": "Arah Terpendek",
-  "plain": "JARINGAN",
-  "cipher": "FWNEJCWJ",
+  "title": "Server",
+  "plain": "SERVER",
+  "cipher": "YKXBKX",
   "keys": [
-   22
+   6
   ],
   "tools": {
    "showKey": true,
-   "guess": false,
-   "frequency": false
+   "aid": "table",
+   "frequency": false,
+   "lives": 0
   },
   "cribs": [],
-  "par": 4,
-  "solution": [
-   {
-    "kind": "turn",
-    "wheel": 0,
-    "step": -1
-   },
-   {
-    "kind": "turn",
-    "wheel": 0,
-    "step": -1
-   },
-   {
-    "kind": "turn",
-    "wheel": 0,
-    "step": -1
-   },
-   {
-    "kind": "turn",
-    "wheel": 0,
-    "step": -1
-   }
+  "blanks": [
+   "V",
+   "R"
   ],
-  "fact": "Internet berawal dari ARPANET, jaringan empat komputer di Amerika pada tahun 1969.",
-  "learn": "Kunci 22 = 4 langkah mundur. Memilih arah terpendek itu cara berpikir algoritma: hemat langkah."
+  "fact": "Server adalah komputer yang melayani komputer lain, misalnya saat kamu membuka sebuah situs web.",
+  "learn": "Huruf yang sama selalu jadi sandi yang sama. Begitu satu E terbuka, semua E ikut terbuka."
  },
  {
   "id": "1-7",
   "chapter": 0,
   "number": 7,
-  "title": "ROT13",
-  "plain": "RAHASIA",
-  "cipher": "ENUNFVN",
+  "title": "Virus",
+  "plain": "VIRUS",
+  "cipher": "DQZCA",
   "keys": [
-   13
+   8
   ],
   "tools": {
    "showKey": true,
-   "guess": false,
-   "frequency": false
+   "aid": "table",
+   "frequency": false,
+   "lives": 0
   },
   "cribs": [],
-  "par": 13,
-  "solution": [
-   {
-    "kind": "turn",
-    "wheel": 0,
-    "step": 1
-   },
-   {
-    "kind": "turn",
-    "wheel": 0,
-    "step": 1
-   },
-   {
-    "kind": "turn",
-    "wheel": 0,
-    "step": 1
-   },
-   {
-    "kind": "turn",
-    "wheel": 0,
-    "step": 1
-   },
-   {
-    "kind": "turn",
-    "wheel": 0,
-    "step": 1
-   },
-   {
-    "kind": "turn",
-    "wheel": 0,
-    "step": 1
-   },
-   {
-    "kind": "turn",
-    "wheel": 0,
-    "step": 1
-   },
-   {
-    "kind": "turn",
-    "wheel": 0,
-    "step": 1
-   },
-   {
-    "kind": "turn",
-    "wheel": 0,
-    "step": 1
-   },
-   {
-    "kind": "turn",
-    "wheel": 0,
-    "step": 1
-   },
-   {
-    "kind": "turn",
-    "wheel": 0,
-    "step": 1
-   },
-   {
-    "kind": "turn",
-    "wheel": 0,
-    "step": 1
-   },
-   {
-    "kind": "turn",
-    "wheel": 0,
-    "step": 1
-   }
+  "blanks": [
+   "I",
+   "U",
+   "S"
   ],
-  "fact": "ROT13 dulu dipakai di forum internet untuk menyembunyikan bocoran film. Geser 13 dua kali kembali ke awal!",
-  "learn": "Dengan 26 huruf, geser 13 adalah titik terjauh: ke kiri atau ke kanan sama-sama 13 langkah."
+  "fact": "Virus PC pertama yang menyebar luas, Brain, dibuat di Pakistan tahun 1986.",
+  "learn": "Alfabet itu melingkar: mundur dari A sampai ke Z. Ingat itu saat menghitung huruf di awal alfabet."
  },
  {
   "id": "1-8",
@@ -336,53 +208,21 @@
   "number": 8,
   "title": "Dua Kata",
   "plain": "KATA SANDI KUAT",
-  "cipher": "DTMT LTGWB DNTM",
+  "cipher": "RHAH ZHUKP RBHA",
   "keys": [
-   19
+   7
   ],
   "tools": {
    "showKey": true,
-   "guess": false,
-   "frequency": false
+   "aid": "table",
+   "frequency": false,
+   "lives": 0
   },
   "cribs": [],
-  "par": 7,
-  "solution": [
-   {
-    "kind": "turn",
-    "wheel": 0,
-    "step": -1
-   },
-   {
-    "kind": "turn",
-    "wheel": 0,
-    "step": -1
-   },
-   {
-    "kind": "turn",
-    "wheel": 0,
-    "step": -1
-   },
-   {
-    "kind": "turn",
-    "wheel": 0,
-    "step": -1
-   },
-   {
-    "kind": "turn",
-    "wheel": 0,
-    "step": -1
-   },
-   {
-    "kind": "turn",
-    "wheel": 0,
-    "step": -1
-   },
-   {
-    "kind": "turn",
-    "wheel": 0,
-    "step": -1
-   }
+  "blanks": [
+   "K",
+   "S",
+   "U"
   ],
   "fact": "Kata sandi kuat itu panjang. Frasa empat kata acak jauh lebih sulit ditebak daripada P@ssw0rd.",
   "learn": "Spasi tidak ikut digeser, jadi panjang tiap kata tetap kelihatan. Itu salah satu kelemahan sandi sederhana."
@@ -391,56 +231,32 @@
   "id": "2-1",
   "chapter": 1,
   "number": 1,
-  "title": "Salam Pembuka",
+  "title": "Tanpa Tabel",
   "plain": "HALO DUNIA",
-  "cipher": "OHSV KBUPH",
+  "cipher": "JCNQ FWPKC",
   "keys": [
-   7
+   2
   ],
   "tools": {
-   "showKey": false,
-   "guess": true,
-   "frequency": false
+   "showKey": true,
+   "aid": "strip",
+   "frequency": false,
+   "lives": 0
   },
-  "cribs": [
-   {
-    "at": 0,
-    "text": "HALO"
-   }
-  ],
-  "par": 1,
-  "solution": [
-   {
-    "kind": "jump",
-    "wheel": 0,
-    "shift": 7
-   }
-  ],
+  "cribs": [],
+  "blanks": [],
   "fact": "Program Hello, World! jadi tradisi programmer pemula sejak buku bahasa C terbit tahun 1978.",
-  "learn": "Tahu sebagian isi pesan (disebut crib) bisa membuka kuncinya. Untuk sandi Caesar, satu huruf saja cukup!",
+  "learn": "Tanpa tabel pun kamu bisa: dari huruf sandi, mundur sejauh kunci. Tabel cuma hasil hitungan yang sama.",
   "coach": [
    {
-    "title": "Kuncinya rahasia",
-    "text": "Tapi pesan ini pasti diawali HALO. Huruf emas = yang sudah kamu tahu.",
-    "focus": "crib"
+    "title": "Tabelnya hilang!",
+    "text": "Kuncinya masih ada. Sekarang kamu yang menghitung.",
+    "focus": "key"
    },
    {
-    "title": "Pilih satu huruf",
-    "text": "Ketuk huruf sandi pertama, O.",
-    "focus": "message",
-    "wait": {
-     "kind": "select",
-     "letter": "O"
-    }
-   },
-   {
-    "title": "Tebak aslinya",
-    "text": "Huruf itu aslinya H. Ketuk H.",
-    "focus": "pad",
-    "wait": {
-     "kind": "guess",
-     "letter": "H"
-    }
+    "title": "Jalur alfabet",
+    "text": "Ketuk huruf sandi di jalur, lalu tekan ◀ sebanyak kunci. Di situ huruf aslinya.",
+    "focus": "strip"
    }
   ]
  },
@@ -448,161 +264,106 @@
   "id": "2-2",
   "chapter": 1,
   "number": 2,
-  "title": "Server",
-  "plain": "SERVER",
-  "cipher": "COBFOB",
+  "title": "Enkripsi",
+  "plain": "ENKRIPSI",
+  "cipher": "JSPWNUXN",
   "keys": [
-   10
+   5
   ],
   "tools": {
-   "showKey": false,
-   "guess": true,
-   "frequency": false
+   "showKey": true,
+   "aid": "strip",
+   "frequency": false,
+   "lives": 0
   },
-  "cribs": [
-   {
-    "at": 0,
-    "text": "S"
-   }
-  ],
-  "par": 1,
-  "solution": [
-   {
-    "kind": "jump",
-    "wheel": 0,
-    "shift": 10
-   }
-  ],
-  "fact": "Server adalah komputer yang melayani komputer lain, misalnya saat kamu membuka sebuah situs web.",
-  "learn": "Satu pasangan huruf sandi dan huruf asli sudah menunjukkan geserannya. Semua huruf lain ikut terbuka."
+  "cribs": [],
+  "blanks": [],
+  "fact": "Enkripsi mengubah data jadi acak supaya hanya pemilik kunci yang bisa membacanya.",
+  "learn": "Mendekripsi adalah kebalikan mengenkripsi: geser yang sama, arah yang berlawanan."
  },
  {
   "id": "2-3",
   "chapter": 1,
   "number": 3,
-  "title": "Ekor Pesan",
-  "plain": "VIRUS",
-  "cipher": "LYHKI",
+  "title": "Geser Mundur",
+  "plain": "FIREWALL",
+  "cipher": "EHQDVZKK",
   "keys": [
-   16
+   25
   ],
   "tools": {
-   "showKey": false,
-   "guess": true,
-   "frequency": false
+   "showKey": true,
+   "aid": "strip",
+   "frequency": false,
+   "lives": 0
   },
-  "cribs": [
-   {
-    "at": 4,
-    "text": "S"
-   }
-  ],
-  "par": 1,
-  "solution": [
-   {
-    "kind": "jump",
-    "wheel": 0,
-    "shift": 16
-   }
-  ],
-  "fact": "Virus PC pertama yang menyebar luas, Brain, dibuat di Pakistan tahun 1986.",
-  "learn": "Crib tidak harus di awal. Huruf mana pun yang kamu tahu bisa dipakai."
+  "cribs": [],
+  "blanks": [],
+  "fact": "Firewall menyaring lalu lintas jaringan yang masuk dan keluar berdasarkan aturan keamanan.",
+  "learn": "Kunci −1 berarti setiap huruf digeser mundur 1. Untuk membacanya, kamu justru maju 1."
  },
  {
   "id": "2-4",
   "chapter": 1,
   "number": 4,
-  "title": "Enkripsi",
-  "plain": "ENKRIPSI",
-  "cipher": "PYVCTADT",
+  "title": "Arah Terpendek",
+  "plain": "JARINGAN",
+  "cipher": "FWNEJCWJ",
   "keys": [
-   11
+   22
   ],
   "tools": {
-   "showKey": false,
-   "guess": true,
-   "frequency": false
+   "showKey": true,
+   "aid": "strip",
+   "frequency": false,
+   "lives": 0
   },
-  "cribs": [
-   {
-    "at": 2,
-    "text": "K"
-   }
-  ],
-  "par": 1,
-  "solution": [
-   {
-    "kind": "jump",
-    "wheel": 0,
-    "shift": 11
-   }
-  ],
-  "fact": "Enkripsi mengubah data jadi acak supaya hanya pemilik kunci yang bisa membacanya.",
-  "learn": "Enkripsi + kunci = pesan aman. Tapi kalau penyerang tahu satu huruf saja, sandi Caesar langsung jebol."
+  "cribs": [],
+  "blanks": [],
+  "fact": "Internet berawal dari ARPANET, jaringan empat komputer di Amerika pada tahun 1969.",
+  "learn": "Geser 22 maju sama dengan 4 mundur, karena alfabet melingkar 26 huruf. Pilih arah yang lebih pendek."
  },
  {
   "id": "2-5",
   "chapter": 1,
   "number": 5,
-  "title": "Laporan Agen",
-  "plain": "LAPOR KOMANDAN",
-  "cipher": "FUJIL EIGUHXUH",
+  "title": "ROT13",
+  "plain": "RAHASIA",
+  "cipher": "ENUNFVN",
   "keys": [
-   20
+   13
   ],
   "tools": {
-   "showKey": false,
-   "guess": true,
-   "frequency": false
+   "showKey": true,
+   "aid": "strip",
+   "frequency": false,
+   "lives": 0
   },
-  "cribs": [
-   {
-    "at": 0,
-    "text": "LAPOR"
-   }
-  ],
-  "par": 1,
-  "solution": [
-   {
-    "kind": "jump",
-    "wheel": 0,
-    "shift": 20
-   }
-  ],
-  "fact": "Mesin Enigma Jerman dipecahkan antara lain karena pesannya sering diawali kata yang bisa ditebak, seperti laporan cuaca.",
-  "learn": "Format pesan yang selalu sama memberi penyerang crib gratis. Pola tetap itu berbahaya."
+  "cribs": [],
+  "blanks": [],
+  "fact": "ROT13 dulu dipakai di forum internet untuk menyembunyikan bocoran film. Geser 13 dua kali kembali ke awal!",
+  "learn": "Dengan 26 huruf, geser 13 adalah titik terjauh: maju atau mundur sama-sama 13 langkah."
  },
  {
   "id": "2-6",
   "chapter": 1,
   "number": 6,
-  "title": "Tembok Api",
-  "plain": "FIREWALL",
-  "cipher": "LOXKCGRR",
+  "title": "Laporan Agen",
+  "plain": "LAPOR KOMANDAN",
+  "cipher": "UJYXA TXVJWMJW",
   "keys": [
-   6
+   9
   ],
   "tools": {
-   "showKey": false,
-   "guess": true,
-   "frequency": false
+   "showKey": true,
+   "aid": "strip",
+   "frequency": false,
+   "lives": 0
   },
-  "cribs": [
-   {
-    "at": 4,
-    "text": "WALL"
-   }
-  ],
-  "par": 1,
-  "solution": [
-   {
-    "kind": "jump",
-    "wheel": 0,
-    "shift": 6
-   }
-  ],
-  "fact": "Firewall menyaring lalu lintas jaringan yang masuk dan keluar berdasarkan aturan keamanan.",
-  "learn": "Kamu tidak perlu tahu seluruh pesan. Cukup satu huruf yang pasti benar."
+  "cribs": [],
+  "blanks": [],
+  "fact": "Mesin Enigma Jerman dipecahkan antara lain karena pesannya sering diawali kata yang bisa ditebak, seperti laporan cuaca.",
+  "learn": "Pesan panjang tetap cepat dibuka: huruf yang berulang hanya perlu kamu hitung sekali."
  },
  {
   "id": "2-7",
@@ -610,31 +371,20 @@
   "number": 7,
   "title": "Awas!",
   "plain": "AWAS PHISHING",
-  "cipher": "MIME BTUETUZS",
+  "cipher": "UQUM JBCMBCHA",
   "keys": [
-   12
+   20
   ],
   "tools": {
-   "showKey": false,
-   "guess": true,
-   "frequency": false
+   "showKey": true,
+   "aid": "strip",
+   "frequency": false,
+   "lives": 0
   },
-  "cribs": [
-   {
-    "at": 0,
-    "text": "AWAS"
-   }
-  ],
-  "par": 1,
-  "solution": [
-   {
-    "kind": "jump",
-    "wheel": 0,
-    "shift": 12
-   }
-  ],
+  "cribs": [],
+  "blanks": [],
   "fact": "Phishing menipu korban lewat pesan palsu yang meniru bank atau sekolah agar mereka menyerahkan kata sandi.",
-  "learn": "Kata yang sering muncul (seperti AWAS atau HALO) adalah tebakan pertama yang bagus untuk crib."
+  "learn": "Kunci −6 lebih mudah dihitung daripada +20. Arahnya berbalik, jaraknya lebih pendek."
  },
  {
   "id": "2-8",
@@ -642,86 +392,56 @@
   "number": 8,
   "title": "Kode Sekali Pakai",
   "plain": "KODE OTP RAHASIA",
-  "cipher": "IMBC MRN PYFYQGY",
+  "cipher": "VZOP ZEA CLSLDTL",
   "keys": [
-   24
+   11
   ],
   "tools": {
-   "showKey": false,
-   "guess": true,
-   "frequency": false
+   "showKey": true,
+   "aid": "strip",
+   "frequency": false,
+   "lives": 0
   },
-  "cribs": [
-   {
-    "at": 5,
-    "text": "OTP"
-   }
-  ],
-  "par": 1,
-  "solution": [
-   {
-    "kind": "jump",
-    "wheel": 0,
-    "shift": 24
-   }
-  ],
+  "cribs": [],
+  "blanks": [],
   "fact": "OTP (kata sandi sekali pakai) hanya berlaku beberapa menit. Jangan pernah membagikannya ke siapa pun.",
-  "learn": "Cukup satu bagian kecil yang tertebak, seluruh pesan terbuka. Sandi yang kuat harus tahan walau sebagian isinya diketahui."
+  "learn": "Siapa pun yang tahu kuncinya bisa membaca pesan. Itu sebabnya kunci harus dirahasiakan, bukan caranya."
  },
  {
   "id": "3-1",
   "chapter": 2,
   "number": 1,
-  "title": "Batang Tertinggi",
-  "plain": "DATA ADALAH ASET",
-  "cipher": "MJCJ JMJUJQ JBNC",
+  "title": "Satu Huruf",
+  "plain": "ALGORITMA",
+  "cipher": "HSNVYPATH",
   "keys": [
-   9
+   7
   ],
   "tools": {
    "showKey": false,
-   "guess": true,
-   "frequency": true
+   "aid": "strip",
+   "frequency": false,
+   "lives": 0
   },
-  "cribs": [],
-  "par": 1,
-  "solution": [
+  "cribs": [
    {
-    "kind": "jump",
-    "wheel": 0,
-    "shift": 9
+    "at": 0,
+    "text": "A"
    }
   ],
-  "fact": "Data sering disebut minyak baru, karena perusahaan memakainya untuk mengambil keputusan.",
-  "learn": "Analisis frekuensi: huruf tersering di sandi kemungkinan besar huruf tersering di bahasa aslinya.",
+  "blanks": [],
+  "fact": "Kata algoritma berasal dari nama ilmuwan Persia abad ke-9, Al-Khwarizmi.",
+  "learn": "Tahu sebagian isi pesan (disebut crib) bisa membuka kuncinya. Untuk sandi Caesar, satu huruf saja cukup!",
   "coach": [
    {
-    "title": "Hitung huruf",
-    "text": "Grafik ini menghitung setiap huruf sandi di pesan.",
-    "focus": "freq"
+    "title": "Kunci rahasia",
+    "text": "Kuncinya disembunyikan. Tapi satu huruf asli sudah bocor.",
+    "focus": "key"
    },
    {
-    "title": "Rahasia bahasa",
-    "text": "Di bahasa Indonesia, A adalah huruf paling sering.",
-    "focus": "freq"
-   },
-   {
-    "title": "Batang tertinggi",
-    "text": "Ketuk huruf J, batang yang paling tinggi.",
-    "focus": "freq",
-    "wait": {
-     "kind": "select",
-     "letter": "J"
-    }
-   },
-   {
-    "title": "Tebak: A",
-    "text": "Huruf tersering kemungkinan besar A. Ketuk A.",
-    "focus": "pad",
-    "wait": {
-     "kind": "guess",
-     "letter": "A"
-    }
+    "title": "Hitung jaraknya",
+    "text": "Dari A ke huruf sandinya, berapa langkah maju? Itulah kuncinya.",
+    "focus": "strip"
    }
   ]
  },
@@ -729,7 +449,33 @@
   "id": "3-2",
   "chapter": 2,
   "number": 2,
-  "title": "Jaga Sandi",
+  "title": "Ekor Pesan",
+  "plain": "BASIS DATA KAMPUS",
+  "cipher": "SRJZJ URKR BRDGLJ",
+  "keys": [
+   17
+  ],
+  "tools": {
+   "showKey": false,
+   "aid": "strip",
+   "frequency": false,
+   "lives": 0
+  },
+  "cribs": [
+   {
+    "at": 16,
+    "text": "S"
+   }
+  ],
+  "blanks": [],
+  "fact": "Basis data menyimpan data dalam tabel yang rapi, misalnya data siswa di sekolahmu.",
+  "learn": "Crib tidak harus di awal. Huruf mana pun yang kamu tahu bisa dipakai."
+ },
+ {
+  "id": "3-3",
+  "chapter": 2,
+  "number": 3,
+  "title": "Kata Pembuka",
   "plain": "JAGA KATA SANDI",
   "cipher": "YPVP ZPIP HPCSX",
   "keys": [
@@ -737,25 +483,24 @@
   ],
   "tools": {
    "showKey": false,
-   "guess": true,
-   "frequency": true
+   "aid": "strip",
+   "frequency": false,
+   "lives": 0
   },
-  "cribs": [],
-  "par": 1,
-  "solution": [
+  "cribs": [
    {
-    "kind": "jump",
-    "wheel": 0,
-    "shift": 15
+    "at": 0,
+    "text": "JAGA"
    }
   ],
+  "blanks": [],
   "fact": "Banyak kebocoran data terjadi karena kata sandi lemah atau dipakai di banyak akun sekaligus.",
-  "learn": "Kamu tidak mencoba 25 kunci. Kamu menebak dengan cerdas dari pola bahasa."
+  "learn": "Kata yang bisa ditebak, seperti salam atau nama, memberi penyerang crib gratis."
  },
  {
-  "id": "3-3",
+  "id": "3-4",
   "chapter": 2,
-  "number": 3,
+  "number": 4,
   "title": "Apa Kabar",
   "plain": "APA KABAR KAWAN",
   "cipher": "ETE OEFEV OEAER",
@@ -764,79 +509,24 @@
   ],
   "tools": {
    "showKey": false,
-   "guess": true,
-   "frequency": true
+   "aid": "strip",
+   "frequency": false,
+   "lives": 0
   },
-  "cribs": [],
-  "par": 1,
-  "solution": [
+  "cribs": [
    {
-    "kind": "jump",
-    "wheel": 0,
-    "shift": 4
+    "at": 6,
+    "text": "B"
    }
   ],
+  "blanks": [],
   "fact": "Pesan WhatsApp memakai enkripsi end-to-end: hanya kamu dan lawan bicaramu yang bisa membacanya.",
-  "learn": "Sandi Caesar tidak menyembunyikan pola: huruf yang sering tetap sering, hanya namanya yang berganti."
- },
- {
-  "id": "3-4",
-  "chapter": 2,
-  "number": 4,
-  "title": "Algoritma",
-  "plain": "ALGORITMA",
-  "cipher": "VGBJMDOHV",
-  "keys": [
-   21
-  ],
-  "tools": {
-   "showKey": false,
-   "guess": true,
-   "frequency": true
-  },
-  "cribs": [],
-  "par": 1,
-  "solution": [
-   {
-    "kind": "jump",
-    "wheel": 0,
-    "shift": 21
-   }
-  ],
-  "fact": "Kata algoritma berasal dari nama ilmuwan Persia abad ke-9, Al-Khwarizmi.",
-  "learn": "Pesan pendek pun bisa dibaca dari dua A. Tapi makin pendek pesannya, makin gampang tebakan meleset."
+  "learn": "Satu pasangan huruf sandi dan huruf asli sudah menunjukkan geserannya. Semua huruf lain ikut terbuka."
  },
  {
   "id": "3-5",
   "chapter": 2,
   "number": 5,
-  "title": "Basis Data",
-  "plain": "BASIS DATA KAMPUS",
-  "cipher": "SRJZJ URKR BRDGLJ",
-  "keys": [
-   17
-  ],
-  "tools": {
-   "showKey": false,
-   "guess": true,
-   "frequency": true
-  },
-  "cribs": [],
-  "par": 1,
-  "solution": [
-   {
-    "kind": "jump",
-    "wheel": 0,
-    "shift": 17
-   }
-  ],
-  "fact": "Basis data menyimpan data dalam tabel yang rapi, misalnya data siswa di sekolahmu.",
-  "learn": "Huruf S juga sering, tapi A tetap juara. Lihat batang paling tinggi, bukan yang kedua."
- },
- {
-  "id": "3-6",
-  "chapter": 2,
-  "number": 6,
   "title": "Tautan Asing",
   "plain": "JANGAN KLIK TAUTAN ASING",
   "cipher": "GXKDXK HIFH QXRQXK XPFKD",
@@ -845,25 +535,24 @@
   ],
   "tools": {
    "showKey": false,
-   "guess": true,
-   "frequency": true
+   "aid": "strip",
+   "frequency": false,
+   "lives": 0
   },
-  "cribs": [],
-  "par": 1,
-  "solution": [
+  "cribs": [
    {
-    "kind": "jump",
-    "wheel": 0,
-    "shift": 23
+    "at": 7,
+    "text": "KLIK"
    }
   ],
+  "blanks": [],
   "fact": "Tautan palsu sering memakai alamat mirip aslinya, misalnya huruf l diganti angka 1.",
-  "learn": "Pesan yang lebih panjang membuat grafik frekuensinya lebih jelas, jadi tebakanmu makin yakin."
+  "learn": "Crib di tengah pesan juga bisa. Cukup satu huruf yang pasti benar."
  },
  {
-  "id": "3-7",
+  "id": "3-6",
   "chapter": 2,
-  "number": 7,
+  "number": 6,
   "title": "Cadangan",
   "plain": "BACKUP DATA SETIAP HARI",
   "cipher": "NMOWGB PMFM EQFUMB TMDU",
@@ -872,20 +561,45 @@
   ],
   "tools": {
    "showKey": false,
-   "guess": true,
-   "frequency": true
+   "aid": "strip",
+   "frequency": false,
+   "lives": 0
   },
-  "cribs": [],
-  "par": 1,
-  "solution": [
+  "cribs": [
    {
-    "kind": "jump",
-    "wheel": 0,
-    "shift": 12
+    "at": 19,
+    "text": "HARI"
    }
   ],
+  "blanks": [],
   "fact": "Aturan cadangan 3-2-1: tiga salinan, di dua media berbeda, satu disimpan di tempat lain.",
-  "learn": "Cara ini bekerja untuk bahasa apa pun. Di bahasa Inggris, huruf tersering adalah E."
+  "learn": "Format pesan yang selalu sama memberi penyerang crib gratis. Pola tetap itu berbahaya."
+ },
+ {
+  "id": "3-7",
+  "chapter": 2,
+  "number": 7,
+  "title": "Pembaruan",
+  "plain": "TIAP PAGI SAYA PERBARUI APLIKASI",
+  "cipher": "DSKZ ZKQS CKIK ZOBLKBES KZVSUKCS",
+  "keys": [
+   10
+  ],
+  "tools": {
+   "showKey": false,
+   "aid": "strip",
+   "frequency": false,
+   "lives": 0
+  },
+  "cribs": [
+   {
+    "at": 10,
+    "text": "SAYA"
+   }
+  ],
+  "blanks": [],
+  "fact": "Pembaruan aplikasi sering menambal celah keamanan, jadi jangan ditunda-tunda.",
+  "learn": "Kunci yang sama dipakai untuk seluruh pesan. Satu kata bocor, semua kata terbuka."
  },
  {
   "id": "3-8",
@@ -899,26 +613,163 @@
   ],
   "tools": {
    "showKey": false,
-   "guess": true,
-   "frequency": true
+   "aid": "strip",
+   "frequency": false,
+   "lives": 0
   },
-  "cribs": [],
-  "par": 1,
-  "solution": [
+  "cribs": [
    {
-    "kind": "jump",
-    "wheel": 0,
-    "shift": 14
+    "at": 11,
+    "text": "B"
    }
   ],
+  "blanks": [],
   "fact": "Kecerdasan buatan belajar dari contoh data, mirip kamu belajar dari latihan soal.",
-  "learn": "Komputer bisa menghitung frekuensi dalam sekejap, jadi sandi Caesar pecah dalam hitungan milidetik."
+  "learn": "Sandi yang kuat harus tahan walau sebagian isinya diketahui. Sandi Caesar jebol hanya dengan satu huruf."
  },
  {
   "id": "4-1",
   "chapter": 3,
   "number": 1,
-  "title": "Dua Roda",
+  "title": "Batang Tertinggi",
+  "plain": "DATA ADALAH ASET",
+  "cipher": "MJCJ JMJUJQ JBNC",
+  "keys": [
+   9
+  ],
+  "tools": {
+   "showKey": false,
+   "aid": "none",
+   "frequency": true,
+   "lives": 3
+  },
+  "cribs": [],
+  "blanks": [],
+  "fact": "Data sering disebut minyak baru, karena perusahaan memakainya untuk mengambil keputusan.",
+  "learn": "Analisis frekuensi: huruf tersering di sandi kemungkinan besar huruf tersering di bahasa aslinya.",
+  "coach": [
+   {
+    "title": "Mode sulit",
+    "text": "Tak ada kunci, tak ada jalur. Kamu cuma punya 3 nyawa.",
+    "focus": "hud"
+   },
+   {
+    "title": "Hitung huruf",
+    "text": "Di bahasa Indonesia, A paling sering. Batang tertinggi kemungkinan besar A.",
+    "focus": "freq"
+   }
+  ]
+ },
+ {
+  "id": "4-2",
+  "chapter": 3,
+  "number": 2,
+  "title": "Ada Apa",
+  "plain": "ADA APA DENGAN DATA KITA",
+  "cipher": "SVS SHS VWFYSF VSLS CALS",
+  "keys": [
+   18
+  ],
+  "tools": {
+   "showKey": false,
+   "aid": "none",
+   "frequency": true,
+   "lives": 3
+  },
+  "cribs": [],
+  "blanks": [],
+  "fact": "Aplikasi gratis sering dibayar dengan datamu, misalnya untuk memilih iklan yang kamu lihat.",
+  "learn": "Begitu A ketemu, kuncinya ketemu: hitung jarak A ke huruf sandinya, lalu pakai untuk semua huruf."
+ },
+ {
+  "id": "4-3",
+  "chapter": 3,
+  "number": 3,
+  "title": "Agen Rahasia",
+  "plain": "SALAM DARI AGEN RAHASIA",
+  "cipher": "NVGVH YVMD VBZI MVCVNDV",
+  "keys": [
+   21
+  ],
+  "tools": {
+   "showKey": false,
+   "aid": "none",
+   "frequency": true,
+   "lives": 3
+  },
+  "cribs": [],
+  "blanks": [],
+  "fact": "Al-Kindi, ilmuwan Arab abad ke-9, menulis cara memecahkan sandi dengan menghitung huruf: analisis frekuensi pertama yang tercatat.",
+  "learn": "Sandi Caesar tidak menyembunyikan pola: huruf yang sering tetap sering, hanya namanya yang berganti."
+ },
+ {
+  "id": "4-4",
+  "chapter": 3,
+  "number": 4,
+  "title": "Diawasi",
+  "plain": "JARINGAN KAMPUS SEDANG DIAWASI",
+  "cipher": "ZQHYDWQD AQCFKI IUTQDW TYQMQIY",
+  "keys": [
+   16
+  ],
+  "tools": {
+   "showKey": false,
+   "aid": "none",
+   "frequency": true,
+   "lives": 3
+  },
+  "cribs": [],
+  "blanks": [],
+  "fact": "Admin jaringan memakai alat pemantau untuk mendeteksi lalu lintas mencurigakan, seperti serangan malware.",
+  "learn": "Pesan yang lebih panjang membuat grafik frekuensinya lebih jelas, jadi tebakanmu makin yakin."
+ },
+ {
+  "id": "4-5",
+  "chapter": 3,
+  "number": 5,
+  "title": "Data Sekolah",
+  "plain": "MARI KITA AMANKAN DATA SEKOLAH",
+  "cipher": "PDUL NLWD DPDQNDQ GDWD VHNRODK",
+  "keys": [
+   3
+  ],
+  "tools": {
+   "showKey": false,
+   "aid": "none",
+   "frequency": true,
+   "lives": 3
+  },
+  "cribs": [],
+  "blanks": [],
+  "fact": "Indonesia punya Undang-Undang Pelindungan Data Pribadi sejak 2022. Data siswa termasuk yang dilindungi.",
+  "learn": "Cara ini bekerja untuk bahasa apa pun. Di bahasa Inggris, huruf tersering adalah E."
+ },
+ {
+  "id": "4-6",
+  "chapter": 3,
+  "number": 6,
+  "title": "Ujian Akhir",
+  "plain": "JANGAN BAGIKAN KATA SANDIMU KEPADA SIAPAPUN",
+  "cipher": "CTGZTG UTZBDTG DTMT LTGWBFN DXITWT LBTITING",
+  "keys": [
+   19
+  ],
+  "tools": {
+   "showKey": false,
+   "aid": "none",
+   "frequency": true,
+   "lives": 3
+  },
+  "cribs": [],
+  "blanks": [],
+  "fact": "Bank dan admin asli tidak pernah meminta kata sandimu. Yang meminta hampir pasti penipu.",
+  "learn": "Komputer bisa menghitung frekuensi dalam sekejap, jadi sandi Caesar pecah dalam hitungan milidetik."
+ },
+ {
+  "id": "4-7",
+  "chapter": 3,
+  "number": 7,
+  "title": "Dua Kunci",
   "plain": "HALO TEMAN",
   "cipher": "KIOW WMPIQ",
   "keys": [
@@ -927,8 +778,9 @@
   ],
   "tools": {
    "showKey": false,
-   "guess": true,
-   "frequency": true
+   "aid": "none",
+   "frequency": true,
+   "lives": 3
   },
   "cribs": [
    {
@@ -936,80 +788,38 @@
     "text": "HALO"
    }
   ],
-  "par": 2,
-  "solution": [
-   {
-    "kind": "jump",
-    "wheel": 0,
-    "shift": 3
-   },
-   {
-    "kind": "jump",
-    "wheel": 1,
-    "shift": 8
-   }
-  ],
+  "blanks": [],
   "fact": "Sandi Vigenère, yang memakai beberapa geseran bergantian, dijuluki sandi tak terpecahkan selama hampir 300 tahun.",
-  "learn": "Dua kunci berarti 26 × 26 = 676 kemungkinan. Tapi tiap roda tetap sandi Caesar biasa, jadi bisa dipecahkan satu per satu.",
+  "learn": "Dua kunci berarti 26 × 26 = 676 kemungkinan. Tapi tiap kunci tetap sandi Caesar biasa, jadi bisa dipecahkan satu per satu.",
   "coach": [
    {
-    "title": "Dua roda!",
-    "text": "Huruf bergaris biru pakai roda 1. Garis merah muda pakai roda 2.",
+    "title": "Dua kunci!",
+    "text": "Huruf bergaris biru pakai kunci 1. Garis merah muda pakai kunci 2.",
     "focus": "message"
    },
    {
-    "title": "Roda 1",
-    "text": "Pesan ini diawali HALO. Ketuk huruf sandi pertama, K.",
-    "focus": "message",
-    "wait": {
-     "kind": "select",
-     "letter": "K"
-    }
-   },
-   {
-    "title": "Tebak aslinya",
-    "text": "K aslinya H. Ketuk H.",
-    "focus": "pad",
-    "wait": {
-     "kind": "guess",
-     "letter": "H"
-    }
-   },
-   {
-    "title": "Roda 2",
-    "text": "Huruf kedua, I, pakai roda 2. Ketuk I.",
-    "focus": "message",
-    "wait": {
-     "kind": "select",
-     "letter": "I"
-    }
-   },
-   {
-    "title": "Tebak lagi",
-    "text": "I aslinya A. Ketuk A.",
-    "focus": "pad",
-    "wait": {
-     "kind": "guess",
-     "letter": "A"
-    }
+    "title": "Satu per satu",
+    "text": "HALO membuka keduanya: H dan L di biru, A dan O di merah muda.",
+    "focus": "key"
    }
   ]
  },
  {
-  "id": "4-2",
+  "id": "4-8",
   "chapter": 3,
-  "number": 2,
+  "number": 8,
   "title": "Dua Langkah",
   "plain": "VERIFIKASI DUA LANGKAH",
-  "cipher": "AYWCKCPUXC IOF FFHLEFB",
+  "cipher": "AQWUKUPMXU IGF XFZLWFT",
   "keys": [
    5,
-   20
+   12
   ],
   "tools": {
    "showKey": false,
-   "guess": true,
-   "frequency": true
+   "aid": "none",
+   "frequency": true,
+   "lives": 3
   },
   "cribs": [
    {
@@ -1017,240 +827,8 @@
     "text": "DUA"
    }
   ],
-  "par": 2,
-  "solution": [
-   {
-    "kind": "jump",
-    "wheel": 0,
-    "shift": 5
-   },
-   {
-    "kind": "jump",
-    "wheel": 1,
-    "shift": 20
-   }
-  ],
+  "blanks": [],
   "fact": "Verifikasi dua langkah meminta dua bukti: kata sandi yang kamu tahu dan kode di ponsel yang kamu pegang.",
-  "learn": "Crib di tengah pesan juga bisa. Tiap huruf crib membuka roda yang dipakainya."
- },
- {
-  "id": "4-3",
-  "chapter": 3,
-  "number": 3,
-  "title": "Sandi WiFi",
-  "plain": "SANDI WIFI RUMAH",
-  "cipher": "BCWFR YRHR TDOJJ",
-  "keys": [
-   9,
-   2
-  ],
-  "tools": {
-   "showKey": false,
-   "guess": true,
-   "frequency": true
-  },
-  "cribs": [
-   {
-    "at": 6,
-    "text": "WIFI"
-   }
-  ],
-  "par": 2,
-  "solution": [
-   {
-    "kind": "jump",
-    "wheel": 0,
-    "shift": 9
-   },
-   {
-    "kind": "jump",
-    "wheel": 1,
-    "shift": 2
-   }
-  ],
-  "fact": "WiFi rumah memakai enkripsi WPA2 atau WPA3 supaya tetangga tak bisa mengintip datamu.",
-  "learn": "Satu crib bisa membuka dua roda sekaligus, asal hurufnya jatuh di kedua roda."
- },
- {
-  "id": "4-4",
-  "chapter": 3,
-  "number": 4,
-  "title": "Hitung per Roda",
-  "plain": "ADA APA DENGAN DATA KITA",
-  "cipher": "EUE RTR HVRXEE HRXR OZXR",
-  "keys": [
-   4,
-   17
-  ],
-  "tools": {
-   "showKey": false,
-   "guess": true,
-   "frequency": true
-  },
-  "cribs": [],
-  "par": 2,
-  "solution": [
-   {
-    "kind": "jump",
-    "wheel": 0,
-    "shift": 4
-   },
-   {
-    "kind": "jump",
-    "wheel": 1,
-    "shift": 17
-   }
-  ],
-  "fact": "Aplikasi gratis sering dibayar dengan datamu, misalnya untuk memilih iklan yang kamu lihat.",
-  "learn": "Hitung huruf per roda: yang biru sendiri, yang merah muda sendiri. Tiap kelompok tetap punya A terbanyak.",
-  "coach": [
-   {
-    "title": "Dua grafik",
-    "text": "Tanpa crib, hitung huruf per roda. Biru di kiri, merah muda di kanan.",
-    "focus": "freq"
-   },
-   {
-    "title": "Tebak dua kali",
-    "text": "Batang tertinggi tiap roda kemungkinan A. Tebak satu per roda!",
-    "focus": "freq"
-   }
-  ]
- },
- {
-  "id": "4-5",
-  "chapter": 3,
-  "number": 5,
-  "title": "Agen Rahasia",
-  "plain": "SALAM DARI AGEN RAHASIA",
-  "cipher": "DGWGX JLXT GRKY XLNLYTG",
-  "keys": [
-   11,
-   6
-  ],
-  "tools": {
-   "showKey": false,
-   "guess": true,
-   "frequency": true
-  },
-  "cribs": [],
-  "par": 2,
-  "solution": [
-   {
-    "kind": "jump",
-    "wheel": 0,
-    "shift": 11
-   },
-   {
-    "kind": "jump",
-    "wheel": 1,
-    "shift": 6
-   }
-  ],
-  "fact": "Charles Babbage memecahkan sandi Vigenère sekitar tahun 1854 dengan menghitung huruf per posisi kunci, persis caramu.",
-  "learn": "Memisahkan huruf per posisi kunci mengubah satu sandi sulit jadi beberapa sandi Caesar yang mudah."
- },
- {
-  "id": "4-6",
-  "chapter": 3,
-  "number": 6,
-  "title": "Pembaruan",
-  "plain": "TIAP PAGI SAYA PERBARUI APLIKASI",
-  "cipher": "AEHL WWNE ZWFW WAYXHNBE HLSERWZE",
-  "keys": [
-   7,
-   22
-  ],
-  "tools": {
-   "showKey": false,
-   "guess": true,
-   "frequency": true
-  },
-  "cribs": [
-   {
-    "at": 31,
-    "text": "I"
-   }
-  ],
-  "par": 2,
-  "solution": [
-   {
-    "kind": "jump",
-    "wheel": 0,
-    "shift": 7
-   },
-   {
-    "kind": "jump",
-    "wheel": 1,
-    "shift": 22
-   }
-  ],
-  "fact": "Pembaruan aplikasi sering menambal celah keamanan, jadi jangan ditunda-tunda.",
-  "learn": "Di roda merah muda, A bukan yang terbanyak. Gabungkan frekuensi dengan crib, dan jangan percaya satu cara saja."
- },
- {
-  "id": "4-7",
-  "chapter": 3,
-  "number": 7,
-  "title": "Diawasi",
-  "plain": "JARINGAN KAMPUS SEDANG DIAWASI",
-  "cipher": "CKKSGQTX DKFZNC LOWKGQ WSTGTCB",
-  "keys": [
-   19,
-   10
-  ],
-  "tools": {
-   "showKey": false,
-   "guess": true,
-   "frequency": true
-  },
-  "cribs": [],
-  "par": 2,
-  "solution": [
-   {
-    "kind": "jump",
-    "wheel": 0,
-    "shift": 19
-   },
-   {
-    "kind": "jump",
-    "wheel": 1,
-    "shift": 10
-   }
-  ],
-  "fact": "Admin jaringan memakai alat pemantau untuk mendeteksi lalu lintas mencurigakan, seperti serangan malware.",
-  "learn": "Kunci lebih panjang membuat tiap kelompok huruf lebih pendek, jadi pola frekuensinya makin samar."
- },
- {
-  "id": "4-8",
-  "chapter": 3,
-  "number": 8,
-  "title": "Ujian Akhir",
-  "plain": "JANGAN BAGIKAN KATA SANDIMU KEPADA SIAPAPUN",
-  "cipher": "GOKUXB YODWHOK YXHX GXBAWJI HSMOAO PWXDXDRB",
-  "keys": [
-   23,
-   14
-  ],
-  "tools": {
-   "showKey": false,
-   "guess": true,
-   "frequency": true
-  },
-  "cribs": [],
-  "par": 2,
-  "solution": [
-   {
-    "kind": "jump",
-    "wheel": 0,
-    "shift": 23
-   },
-   {
-    "kind": "jump",
-    "wheel": 1,
-    "shift": 14
-   }
-  ],
-  "fact": "Bank dan admin asli tidak pernah meminta kata sandimu. Yang meminta hampir pasti penipu.",
-  "learn": "Sandi modern seperti AES memakai kunci 128 bit: kemungkinannya lebih banyak dari butir pasir di Bumi, jadi tak bisa dicoba satu per satu."
+  "learn": "Memisahkan huruf per kunci mengubah satu sandi sulit jadi beberapa sandi Caesar yang mudah."
  }
 ]

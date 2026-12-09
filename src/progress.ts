@@ -6,10 +6,13 @@ export interface Settings {
   reduceMotion: boolean;
 }
 
+/** Version 2 counts mistakes instead of wheel moves; see `load` for the upgrade. */
+const SAVE_VERSION = 2;
+
 interface SaveData {
-  version: 1;
+  version: typeof SAVE_VERSION;
   stars: Record<string, number>;
-  /** Fewest moves (hints included) per level. */
+  /** Fewest mistakes (hints included) per level. */
   best: Record<string, number>;
   bestTimeMs: Record<string, number>;
   /** Levels whose coach bubbles the player has already been through. */
@@ -27,7 +30,7 @@ export const STORAGE_KEY = "tebak-kata:v1";
 
 function defaults(): SaveData {
   const prefersReducedMotion = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  return { version: 1, stars: {}, best: {}, bestTimeMs: {}, coachSeen: {}, settings: { sound: true, reduceMotion: prefersReducedMotion } };
+  return { version: SAVE_VERSION, stars: {}, best: {}, bestTimeMs: {}, coachSeen: {}, settings: { sound: true, reduceMotion: prefersReducedMotion } };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -58,17 +61,20 @@ function load(store: KeyValueStore): SaveData {
     console.warn("Tebak Kata: saved progress malformed, starting fresh");
     return fresh;
   }
+  // Version 1 played by turning a wheel: its stars and times still stand, but
+  // its "best" counted moves (not mistakes) and its tutorials taught the wheel.
+  const upgraded = saved.version !== SAVE_VERSION;
   return {
-    version: 1,
+    version: SAVE_VERSION,
     stars: cleanMap(saved.stars, isCount, "stars"),
-    best: cleanMap(saved.best, isCount, "best"),
+    best: upgraded ? {} : cleanMap(saved.best, isCount, "best"),
     bestTimeMs: cleanMap(saved.bestTimeMs, isCount, "bestTimeMs"),
-    coachSeen: cleanMap(saved.coachSeen, isFlag, "coachSeen"),
+    coachSeen: upgraded ? {} : cleanMap(saved.coachSeen, isFlag, "coachSeen"),
     settings: cleanSettings(saved.settings, fresh.settings),
   };
 }
 
-/** Stars, best moves and times, tutorial state and settings, kept in this browser only. */
+/** Stars, fewest mistakes and best times, tutorial state and settings, kept in this browser only. */
 export class Progress {
   private readonly store: KeyValueStore;
   private readonly levels: readonly Level[];

@@ -1,21 +1,24 @@
 import type { Chapter } from "./chapterTypes.ts";
 
-/** Chapter 1: the key is printed; turn the wheel that far. */
+/** Chapter 1 (Mudah): the key and the full table are given; read each letter off it. */
 export const CHAPTER_1: Chapter = {
-  name: "Geser Alfabet",
-  blurb: "Setiap huruf digeser sejauh kunci. Putar roda sejauh kunci, dan pesannya terbaca.",
-  tools: { showKey: true, guess: false, frequency: false },
+  name: "Tabel Sandi",
+  style: "Mudah",
+  blurb: "Kunci dan tabel sandi sudah ada. Cari huruf sandi di baris bawah, lalu ketik huruf aslinya.",
+  tools: { showKey: true, aid: "table", frequency: false, lives: 0 },
   levels: [
     {
       title: "Pesan Pertama",
       plain: "DATA",
       keys: [1],
       fact: "Kata data berasal dari bahasa Latin datum, artinya sesuatu yang diberikan.",
-      learn: "Sandi Caesar menggeser setiap huruf sejauh kunci. Kunci 1 membuat D jadi E, jadi untuk membacanya kamu geser balik 1.",
+      learn: "Sandi Caesar menggeser setiap huruf sejauh kunci. Kunci +1 membuat D jadi E, jadi untuk membacanya kamu mundur 1.",
       coach: [
-        { title: "Pesan rahasia!", text: "Baris atas: huruf sandi. Baris bawah: hasil bacaanmu.", focus: "message" },
-        { title: "Kuncinya 1", text: "Setiap huruf sudah digeser 1. D jadi E, A jadi B.", focus: "key" },
-        { title: "Putar rodanya", text: "Tekan +1 sekali, lalu lihat hurufnya berubah.", focus: "turn", wait: { kind: "shift", shift: 1 } },
+        { title: "Pesan rahasia!", text: "Huruf atas adalah sandi. Kotak di bawahnya untuk huruf aslinya.", focus: "message" },
+        { title: "Tabel sandi", text: "Cari huruf sandi di baris Sandi. Huruf aslinya ada tepat di atasnya.", focus: "table" },
+        { title: "Pilih kotak", text: "Ketuk kotak di bawah huruf B.", focus: "message", wait: { kind: "select", letter: "B" } },
+        { title: "Ketik hurufnya", text: "Di tabel, B ada di bawah A. Ketik A.", focus: "keyboard", wait: { kind: "guess", letter: "A" } },
+        { title: "Lihat!", text: "Semua B ikut terisi A. Sekarang isi sisanya sendiri!", focus: "message" },
       ],
     },
     {
@@ -25,8 +28,8 @@ export const CHAPTER_1: Chapter = {
       fact: "Julius Caesar memakai geseran 3 untuk surat rahasianya, lebih dari 2.000 tahun lalu.",
       learn: "Kunci adalah rahasia bersama pengirim dan penerima. Kalau kuncinya tahu, membuka pesan jadi gampang.",
       coach: [
-        { title: "Hitung langkahmu", text: "Setiap putaran = 1 langkah. Capai par untuk ★★★.", focus: "hud" },
-        { title: "Kunci 3", text: "Tekan +1 tiga kali. Roda dalam ikut berputar.", focus: "turn", wait: { kind: "shift", shift: 3 } },
+        { title: "Awas salah", text: "Huruf salah = 1 kesalahan. Tanpa kesalahan, kamu dapat ★★★.", focus: "hud" },
+        { title: "Petunjuk", text: "Buntu? Petunjuk membuka satu huruf, tapi dihitung 1 kesalahan.", focus: "hint" },
       ],
     },
     {
@@ -34,7 +37,7 @@ export const CHAPTER_1: Chapter = {
       plain: "SANDI",
       keys: [2],
       fact: "Kata sandi komputer pertama dipakai di kampus MIT tahun 1961, untuk berbagi satu komputer besar.",
-      learn: "Roda menggeser semua huruf sekaligus. Itu sebabnya satu angka kunci cukup untuk seluruh pesan.",
+      learn: "Satu angka kunci menggeser semua huruf sekaligus. Itu sebabnya satu kunci cukup untuk seluruh pesan.",
     },
     {
       title: "Kode",
@@ -44,30 +47,34 @@ export const CHAPTER_1: Chapter = {
       learn: "Mengenkripsi = geser maju sejauh kunci. Mendekripsi = geser mundur sejauh kunci yang sama.",
     },
     {
-      title: "Geser Mundur",
+      title: "Kotak Kosong",
       plain: "AMAN",
-      keys: [25],
+      keys: [5],
+      blanks: ["N"],
       fact: "Gembok di kolom alamat browser (https) berarti datamu diacak selama perjalanan.",
-      learn: "Alfabet itu melingkar. Geser 25 ke depan sama dengan geser 1 ke belakang, jadi −1 sekali sudah cukup.",
+      learn: "Tabel bolong? Hitung sendiri: mundur 5 dari huruf sandinya. Tabel hanya alat bantu, kuncinya yang penting.",
     },
     {
-      title: "Arah Terpendek",
-      plain: "JARINGAN",
-      keys: [22],
-      fact: "Internet berawal dari ARPANET, jaringan empat komputer di Amerika pada tahun 1969.",
-      learn: "Kunci 22 = 4 langkah mundur. Memilih arah terpendek itu cara berpikir algoritma: hemat langkah.",
+      title: "Server",
+      plain: "SERVER",
+      keys: [6],
+      blanks: ["V", "R"],
+      fact: "Server adalah komputer yang melayani komputer lain, misalnya saat kamu membuka sebuah situs web.",
+      learn: "Huruf yang sama selalu jadi sandi yang sama. Begitu satu E terbuka, semua E ikut terbuka.",
     },
     {
-      title: "ROT13",
-      plain: "RAHASIA",
-      keys: [13],
-      fact: "ROT13 dulu dipakai di forum internet untuk menyembunyikan bocoran film. Geser 13 dua kali kembali ke awal!",
-      learn: "Dengan 26 huruf, geser 13 adalah titik terjauh: ke kiri atau ke kanan sama-sama 13 langkah.",
+      title: "Virus",
+      plain: "VIRUS",
+      keys: [8],
+      blanks: ["I", "U", "S"],
+      fact: "Virus PC pertama yang menyebar luas, Brain, dibuat di Pakistan tahun 1986.",
+      learn: "Alfabet itu melingkar: mundur dari A sampai ke Z. Ingat itu saat menghitung huruf di awal alfabet.",
     },
     {
       title: "Dua Kata",
       plain: "KATA SANDI KUAT",
-      keys: [19],
+      keys: [7],
+      blanks: ["K", "S", "U"],
       fact: "Kata sandi kuat itu panjang. Frasa empat kata acak jauh lebih sulit ditebak daripada P@ssw0rd.",
       learn: "Spasi tidak ikut digeser, jadi panjang tiap kata tetap kelihatan. Itu salah satu kelemahan sandi sederhana.",
     },
