@@ -1,0 +1,373 @@
+.screen {
+  animation: screen-in 0.35s ease both;
+}
+
+@keyframes screen-in {
+  from { opacity: 0; transform: translateY(10px); }
+}
+
+.topbar {
+  display: grid;
+  grid-template-columns: var(--tap) 1fr minmax(var(--tap), auto);
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+}
+
+.topbar > :last-child {
+  justify-self: end;
+}
+
+.topbar-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.topbar-title small {
+  font-size: var(--fs-min);
+  color: var(--muted);
+}
+
+.topbar-title strong {
+  font-size: var(--fs-title);
+  line-height: 1.1;
+}
+
+.game .topbar-title strong {
+  font-size: 1.5rem;
+}
+
+/* Home */
+.screen.home {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding: max(14px, env(safe-area-inset-top)) 16px 24px;
+  overflow: hidden;
+}
+
+/* A big cipher ring turning slowly behind the title. */
+.ambient-wheel {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(150vw, 60rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px dashed rgb(255 194 61 / 0.14);
+  box-shadow: inset 0 0 0 3.5rem rgb(255 255 255 / 0.015), inset 0 0 0 3.6rem rgb(61 224 192 / 0.1);
+  transform: translate(-50%, -50%);
+  animation: ambient-turn 90s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes ambient-turn {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+.home-top {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.home-center {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  text-align: center;
+}
+
+.logo {
+  display: flex;
+  margin: 0;
+  font-size: var(--fs-logo);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.logo {
+  white-space: nowrap;
+}
+
+.logo-letter {
+  display: inline-block;
+  min-width: 0.62em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.logo-letter.decoded {
+  color: var(--gold);
+  text-shadow: 0 0 20px rgb(255 194 61 / 0.55);
+  animation: letter-flip 0.4s var(--ease-pop);
+}
+
+.logo-letter.decoded:nth-child(even) {
+  color: var(--text);
+}
+
+.logo-gap {
+  display: inline-block;
+  width: 0.35em;
+}
+
+@keyframes letter-flip {
+  from { transform: rotateX(90deg); }
+}
+
+.tagline {
+  max-width: 22em;
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+.home-menu {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  width: min(24rem, 100%);
+  margin-top: 8px;
+}
+
+.home-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.home-menu .btn {
+  justify-content: flex-start;
+  padding-inline: 1.1em;
+}
+
+.home-row .btn {
+  justify-content: center;
+  padding-inline: 0.5em;
+  white-space: nowrap;
+}
+
+.home-menu .btn svg {
+  width: 1.4em;
+  height: 1.4em;
+}
+
+/* Level select */
+.screen.levels,
+.screen.howto {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: max(12px, env(safe-area-inset-top)) 16px 32px;
+}
+
+/* Four chapter tabs, all visible: 2 × 2 on phones, one row on wider screens. */
+.chapter-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+@media (min-width: 760px) {
+  .chapter-tabs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.chapter-tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-height: var(--tap);
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  font-size: var(--fs-min);
+  line-height: 1.2;
+  text-align: left;
+  background: rgb(255 255 255 / 0.05);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+.chapter-tab strong {
+  padding-right: 22px;
+}
+
+.chapter-tab.active {
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.chapter-tab.locked {
+  opacity: 0.55;
+}
+
+.tab-number {
+  font-size: var(--fs-min);
+  font-weight: 600;
+  color: var(--teal);
+}
+
+.tab-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: auto;
+  font-size: var(--fs-min);
+  color: var(--muted);
+}
+
+.tab-progress small {
+  display: inline-flex;
+  font-size: inherit;
+  align-items: center;
+  gap: 3px;
+}
+
+.tab-progress svg {
+  width: 1rem;
+  height: 1rem;
+  color: var(--star);
+}
+
+.bar {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 0.1);
+  overflow: hidden;
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+  background: var(--star);
+}
+
+.tab-lock {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  color: var(--muted);
+}
+
+.chapter-intro h2 {
+  margin: 18px 0 4px;
+  font-size: 1.625rem;
+  line-height: 1.2;
+}
+
+.chapter-intro p {
+  max-width: 40em;
+  margin: 0 0 16px;
+  color: var(--muted);
+}
+
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 40vw), 1fr));
+  gap: 12px;
+}
+
+.level-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 34px 8px 12px;
+  border-radius: var(--radius);
+  font-size: var(--fs-min);
+  background: rgb(255 255 255 / 0.06);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: transform 0.2s var(--ease-pop), background 0.2s;
+}
+
+.level-card:not(.locked):hover {
+  transform: translateY(-3px);
+  background: rgb(255 255 255 / 0.1);
+}
+
+.level-card.locked {
+  justify-content: center;
+  min-height: 9rem;
+  opacity: 0.5;
+}
+
+.level-card.current {
+  box-shadow: inset 0 0 0 2px var(--accent), 0 0 24px rgb(255 194 61 / 0.2);
+}
+
+.level-card.current::after {
+  content: "Berikut";
+  position: absolute;
+  top: -10px;
+  right: 8px;
+  padding: 1px 10px;
+  border-radius: 999px;
+  font-size: var(--fs-min);
+  font-weight: 700;
+  color: var(--accent-ink);
+  background: var(--accent);
+}
+
+.level-number {
+  position: absolute;
+  top: 6px;
+  left: 10px;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.level-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.level-preview {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--fs-min);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--teal);
+}
+
+.level-par {
+  font-size: var(--fs-min);
+  line-height: 1.25;
+  text-align: center;
+  color: var(--muted);
+}
+
+.level-lock {
+  color: var(--muted);
+}
+
+.level-lock svg {
+  width: 28px;
+  height: 28px;
+}
+

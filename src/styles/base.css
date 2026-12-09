@@ -1,0 +1,280 @@
+:root {
+  --bg: #110d24;
+  --bg-deep: #0a0718;
+  --surface: #1a1436;
+  --surface-2: #251d4a;
+  --line: rgb(255 214 140 / 0.16);
+  --text: #fbf6ff;
+  --muted: #bdb3dc;
+  --gold: #ffc23d;
+  --teal: #3de0c0;
+  --accent: var(--gold);
+  --accent-ink: #2a1a00;
+  --danger: #ff6b8a;
+  --star: #ffd84d;
+  --star-off: rgb(255 255 255 / 0.18);
+  --ok: #5be38a;
+
+  /* The two wheels of chapter 4, the same in tiles, tabs, charts and the wheel. */
+  --wheel-0: #5cc8ff;
+  --wheel-1: #ff7ab8;
+
+  --burst-0: #ffc23d;
+  --burst-1: #3de0c0;
+  --burst-2: #ff7ab8;
+  --burst-3: #5cc8ff;
+
+  --radius: 18px;
+  --radius-sm: 12px;
+  --shadow: 0 12px 32px rgb(0 0 0 / 0.45);
+  --font: "Fredoka", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /*
+   * Type scale. Everything is in rem, so the desktop root bump below scales
+   * the whole game; nothing goes under --fs-min (16px on a phone).
+   */
+  --fs-min: 1rem;
+  --fs-body: 1.125rem;
+  --fs-btn: 1.125rem;
+  --fs-h3: 1.25rem;
+  --fs-num: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
+  --fs-title: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem);
+  --fs-logo: clamp(2.5rem, 1.6rem + 4.2vw, 4rem);
+  --tap: 48px;
+  color-scheme: dark;
+}
+
+/* School laptops and projectors: scale the whole game up rather than leave it small in a big page. */
+@media (min-width: 1024px) {
+  html {
+    font-size: 112.5%;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg-deep);
+}
+
+body {
+  min-height: 100dvh;
+  font-family: var(--font);
+  font-size: var(--fs-body);
+  line-height: 1.4;
+  color: var(--text);
+  background:
+    radial-gradient(120% 80% at 50% -10%, #3a2470 0%, transparent 60%),
+    radial-gradient(80% 60% at 100% 110%, #4a3410 0%, transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: 0;
+  background: none;
+  touch-action: manipulation;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+svg {
+  width: 1.25em;
+  height: 1.25em;
+  flex-shrink: 0;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
+  min-height: 52px;
+  padding: 0.6em 1.3em;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: var(--fs-btn);
+  line-height: 1.2;
+  transition: transform 0.15s var(--ease-pop), background 0.2s, box-shadow 0.2s;
+}
+
+.btn:active {
+  transform: scale(0.96);
+}
+
+.btn:hover {
+  filter: brightness(1.08);
+}
+
+.btn.primary {
+  color: var(--accent-ink);
+  background: linear-gradient(180deg, #ffe08a, var(--accent));
+  box-shadow: 0 4px 0 #b07d00, 0 10px 24px rgb(255 194 61 / 0.22);
+}
+
+.btn.primary:active {
+  box-shadow: 0 1px 0 #b07d00;
+  transform: translateY(3px);
+}
+
+.btn.ghost {
+  background: rgb(255 255 255 / 0.07);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.btn.ghost:hover {
+  background: rgb(255 255 255 / 0.12);
+}
+
+/* A darker red than --danger so white text keeps 4.5:1 contrast. */
+.btn.danger {
+  color: #fff;
+  background: #c41f3e;
+}
+
+.btn.small {
+  min-height: var(--tap);
+  padding: 0.4em 1.1em;
+  font-size: var(--fs-min);
+}
+
+.btn.big {
+  min-height: 68px;
+  padding: 0.5em 2em;
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+
+.btn-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.1;
+}
+
+.btn-stack small {
+  font-size: var(--fs-min);
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.07);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: background 0.2s, transform 0.15s;
+}
+
+.icon-btn:hover {
+  background: rgb(255 255 255 / 0.13);
+}
+
+.icon-btn:active {
+  transform: scale(0.92);
+}
+
+/* Stars */
+.stars {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.star {
+  display: inline-grid;
+  color: var(--star-off);
+  transition: color 0.2s;
+}
+
+.star.on {
+  color: var(--star);
+}
+
+.stars.small svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.stars.medium svg {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.stars.big {
+  gap: 10px;
+  margin: 4px auto 6px;
+}
+
+.stars.big svg {
+  width: 52px;
+  height: 52px;
+  filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.3));
+}
+
+.stars.big .star:nth-child(2) svg {
+  transform: translateY(-10px) scale(1.15);
+}
+
+.star.pop {
+  animation: star-pop 0.5s var(--ease-pop);
+}
+
+@keyframes star-pop {
+  0% { transform: scale(0.2) rotate(-30deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+.star-total {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: rgb(0 0 0 / 0.25);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.star-total svg {
+  color: var(--star);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation-duration: 1ms !important;
+  animation-delay: 0ms !important;
+  transition-duration: 1ms !important;
+}
