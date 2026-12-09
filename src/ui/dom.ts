@@ -1,3 +1,4 @@
+import { DIFFICULTY_LABEL, type Difficulty } from "../core/difficulty.ts";
 type Child = Node | string;
 
 interface Props {
@@ -80,4 +81,9 @@ export function replayClass(node: Element, className: string): void {
 export function formatClock(ms: number): string {
   const total = Math.max(0, Math.ceil(ms / 1000));
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
+}
+
+/** The Mudah / Sedang / Sulit badge on level cards, the game header and the results. */
+export function difficultyBadge(difficulty: Difficulty): HTMLElement {
+  return el("span", { class: `diff-badge diff-${difficulty}`, text: DIFFICULTY_LABEL[difficulty] });
 }

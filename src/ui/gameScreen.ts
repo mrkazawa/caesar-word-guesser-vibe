@@ -1,8 +1,8 @@
 import type { App, Screen } from "../app.ts";
 import { starsFor, type CoachFocus, type CoachStep, type Level } from "../core/level.ts";
-import { LEVELS, chapterName } from "../levels.ts";
+import { LEVELS, chapterName, levelDifficulty } from "../levels.ts";
 import { Coach } from "./coach.ts";
-import { ICONS, el, iconButton } from "./dom.ts";
+import { ICONS, difficultyBadge, el, iconButton } from "./dom.ts";
 import { HINT_KEY, SECOND_KEY, onPuzzleKey } from "./puzzleKeys.ts";
 import { PuzzlePlay, type PuzzleInput } from "./puzzlePlay.ts";
 import { showFail, showWin, type ResultActions } from "./results.ts";
@@ -75,7 +75,7 @@ class GameController {
     onPuzzleKey(event, this.play, {
       hint: () => this.guarded(() => this.play.showHint()),
       reset: () => this.guarded(() => this.play.reset()),
-      back: () => this.app.go({ name: "levels", chapter: this.level.chapter }),
+      back: () => this.app.go({ name: "levels", difficulty: levelDifficulty(this.level) }),
     });
   }
 
@@ -140,7 +140,7 @@ class GameController {
     return {
       next: () => this.app.go({ name: "play", index: this.index + 1 }),
       replay: () => this.app.go({ name: "play", index: this.index }),
-      levels: () => this.app.go({ name: "levels", chapter: this.level.chapter }),
+      levels: () => this.app.go({ name: "levels", difficulty: levelDifficulty(this.level) }),
     };
   }
 }
@@ -151,8 +151,8 @@ export const gameScreen =
     const level = LEVELS[index];
     const game = new GameController(app, index);
     const top = el("header", { class: "topbar" }, [
-      iconButton(ICONS.back, "Kembali ke daftar level (Esc)", () => app.go({ name: "levels", chapter: level.chapter })),
-      el("div", { class: "topbar-title" }, [el("small", { text: `Bab ${level.chapter + 1} · ${chapterName(level.chapter)} · ${level.id}` }), el("strong", { text: level.title })]),
+      iconButton(ICONS.back, "Kembali ke daftar level (Esc)", () => app.go({ name: "levels", difficulty: levelDifficulty(level) })),
+      el("div", { class: "topbar-title" }, [el("small", { class: "title-line" }, [difficultyBadge(levelDifficulty(level)), `Bab ${level.chapter + 1} · ${chapterName(level.chapter)} · ${level.id}`]), el("strong", { text: level.title })]),
       iconButton(ICONS.gear, "Pengaturan", () => app.openSettings()),
     ]);
     root.append(el("main", { class: "screen game" }, [top, game.layout()]));

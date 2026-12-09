@@ -3,7 +3,7 @@ import type { Chapter } from "./chapterTypes.ts";
 /** Chapter 3: the key is hidden, but a letter or a word of the message has leaked (a crib). */
 export const CHAPTER_3: Chapter = {
   name: "Huruf Bocoran",
-  style: "Sedang",
+  difficulty: "sedang",
   blurb: "Kuncinya rahasia. Tapi ada huruf asli yang bocor: hitung jaraknya ke huruf sandinya, itulah kuncinya.",
   tools: { showKey: false, aid: "strip", frequency: false, lives: 0 },
   levels: [

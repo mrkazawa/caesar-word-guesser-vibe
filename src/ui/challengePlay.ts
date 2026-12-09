@@ -5,7 +5,7 @@ import { DIFFICULTY_LABEL, type Difficulty } from "../core/difficulty.ts";
 import { MAX_STARS, starsFor } from "../core/level.ts";
 import { seededRng } from "../core/rng.ts";
 import { RunTally, SKIP_PENALTY_MS } from "../core/run.ts";
-import { ICONS, el, formatClock, iconButton, replayClass, starRow } from "./dom.ts";
+import { ICONS, difficultyBadge, el, formatClock, iconButton, replayClass, starRow } from "./dom.ts";
 import { actionButton, playLayout } from "./gameScreen.ts";
 import { leaderboardList } from "./leaderboardView.ts";
 import { openModal } from "./modal.ts";
@@ -121,7 +121,7 @@ class ChallengeRun {
       onFailed: (failed) => this.lostRound(failed),
     });
     this.play = play;
-    this.counter.textContent = `${DIFFICULTY_LABEL[this.difficulty]} · #${this.round + 1} · Tingkat ${this.tally.tier + 1}`;
+    this.counter.replaceChildren(difficultyBadge(this.difficulty), ` #${this.round + 1} · Tingkat ${this.tally.tier + 1}`);
     const actions = el("div", { class: "actions" }, [actionButton(ICONS.skip, "Lewati", SECOND_KEY, () => this.skip()), actionButton(ICONS.hint, "Petunjuk", HINT_KEY, () => play.showHint())]);
     this.stage.replaceChildren(playLayout(play, actions));
     replayClass(this.stage, "enter");

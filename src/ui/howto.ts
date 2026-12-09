@@ -68,12 +68,12 @@ const LESSONS: readonly Lesson[] = [
     text: "Ketuk kotak di bawah huruf sandi, lalu ketik huruf aslinya. Benar? Semua huruf sandi yang sama ikut terisi.",
     picture: () => tiles([["K", "H"], ["D", "A"], ["O", ""], ["R", ""], ["D", "A"]]),
   },
-  { title: "Mudah: tabel sandi", text: "Kunci dan tabel diberikan. Cari huruf sandi di baris bawah; aslinya di atasnya. Kotak ? harus kamu hitung.", picture: tablePicture },
-  { title: "Sedang: hitung sendiri", text: "Tanpa tabel: dari huruf sandi, mundur sejauh kunci. Kuncinya rahasia? Hitung jarak dari huruf bocoran.", picture: stripPicture },
-  { title: "Sulit: hitung huruf", text: "Tanpa kunci, 3 nyawa. A paling sering di bahasa Indonesia: huruf sandi terbanyak kemungkinan besar A.", picture: frequencyPicture },
+  { title: "Mudah: tabel sandi", text: "Bab 1, 8 level. Kunci dan tabel diberikan. Cari huruf sandi di baris bawah; aslinya di atasnya. Kotak ? harus kamu hitung.", picture: tablePicture },
+  { title: "Sedang: hitung sendiri", text: "Bab 2–3, 16 level. Tanpa tabel: mundur sejauh kunci. Di Bab 3 kuncinya rahasia: hitung dari huruf bocoran.", picture: stripPicture },
+  { title: "Sulit: hitung huruf", text: "Bab 4, 8 level. Tanpa kunci, 3 nyawa. A paling sering di bahasa Indonesia: huruf sandi terbanyak kemungkinan besar A.", picture: frequencyPicture },
   {
     title: "Dua kunci",
-    text: "Di akhir Bab 4, huruf bergaris biru dan merah muda punya kunci sendiri. Pecahkan satu per satu.",
+    text: "Di akhir Sulit, huruf bergaris biru dan merah muda punya kunci sendiri. Pecahkan satu per satu.",
     picture: () => tiles([["K", "H"], ["I", "A"], ["O", "L"], ["W", "O"]], true),
   },
 ];

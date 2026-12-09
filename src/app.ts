@@ -1,12 +1,13 @@
 import type { Sound } from "./audio.ts";
 import { CHALLENGE_DURATIONS, type ChallengeDuration } from "./core/challenge.ts";
-import { DEFAULT_DIFFICULTY, isDifficulty, type Difficulty } from "./core/difficulty.ts";
+import { DEFAULT_DIFFICULTY, DIFFICULTIES, isDifficulty, type Difficulty } from "./core/difficulty.ts";
+import { CHAPTERS } from "./data/chapters.ts";
 import type { Leaderboard } from "./leaderboard.ts";
 import type { Progress } from "./progress.ts";
 
 export type Route =
   | { readonly name: "home" }
-  | { readonly name: "levels"; readonly chapter?: number }
+  | { readonly name: "levels"; readonly difficulty?: Difficulty }
   | { readonly name: "play"; readonly index: number }
   | { readonly name: "howto" }
   | { readonly name: "challenge" }
@@ -30,7 +31,7 @@ export function routeToHash(route: Route): string {
     case "home":
       return "#/";
     case "levels":
-      return `#/level/${(route.chapter ?? 0) + 1}`;
+      return `#/level/${route.difficulty ?? DIFFICULTIES[0]}`;
     case "play":
       return `#/main/${route.index + 1}`;
     case "howto":
@@ -44,6 +45,8 @@ export function routeToHash(route: Route): string {
   }
 }
 
+const CHAPTER_DIFFICULTY: readonly Difficulty[] = CHAPTERS.map((chapter) => chapter.difficulty);
+
 function findDuration(seconds: number): ChallengeDuration | undefined {
   return CHALLENGE_DURATIONS.find((candidate) => candidate === seconds);
 }
@@ -55,10 +58,16 @@ function challengeRoute(name: string, difficultyArg: string | undefined, duratio
   return difficulty && duration ? { name: "challenge-play", difficulty, duration } : { name: "challenge" };
 }
 
+/** "#/level/sedang", or a bookmark from the chapter-tab version ("#/level/2") mapped to its chapter's difficulty. */
+function levelTab(arg: string | undefined): Difficulty | undefined {
+  if (isDifficulty(arg)) return arg;
+  return CHAPTER_DIFFICULTY[Number(arg) - 1];
+}
+
 export function hashToRoute(hash: string, levelCount: number): Route {
   const [, name, arg, extra] = hash.replace(/^#/, "").split("/");
   const number = Number(arg);
-  if (name === "level" && Number.isInteger(number) && number >= 1) return { name: "levels", chapter: number - 1 };
+  if (name === "level") return { name: "levels", difficulty: levelTab(arg) };
   if (name === "main" && Number.isInteger(number) && number >= 1 && number <= levelCount) return { name: "play", index: number - 1 };
   if (name === "cara-main") return { name: "howto" };
   if (name === "papan-skor" || name === "tantangan") return challengeRoute(name, arg, extra);

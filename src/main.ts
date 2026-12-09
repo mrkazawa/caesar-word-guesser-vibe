@@ -4,10 +4,11 @@ import "./styles/game.css";
 import "./styles/howto.css";
 import "./styles/overlays.css";
 import "./styles/challenge.css";
+import "./styles/difficulty.css";
 import { hashToRoute, routeToHash, type App, type Route, type Screen } from "./app.ts";
 import { Sound } from "./audio.ts";
 import { CHALLENGE_DURATIONS } from "./core/challenge.ts";
-import { DEFAULT_DIFFICULTY } from "./core/difficulty.ts";
+import { DEFAULT_DIFFICULTY, DIFFICULTIES } from "./core/difficulty.ts";
 import { LEVELS } from "./levels.ts";
 import { Leaderboard } from "./leaderboard.ts";
 import { Progress } from "./progress.ts";
@@ -25,7 +26,7 @@ function screenFor(route: Route, app: App): Screen {
     case "home":
       return homeScreen;
     case "levels":
-      return levelSelectScreen(route.chapter ?? 0);
+      return levelSelectScreen(route.difficulty ?? DIFFICULTIES[0]);
     case "howto":
       return howToScreen;
     case "challenge":

@@ -3,7 +3,7 @@ import type { Chapter } from "./chapterTypes.ts";
 /** Chapter 4 (Sulit): no key and no aid, only the letter counts; three wrong letters end the round. */
 export const CHAPTER_4: Chapter = {
   name: "Analisis Frekuensi",
-  style: "Sulit",
+  difficulty: "sulit",
   blurb: "Tanpa kunci, tanpa jalur, dan hanya 3 nyawa. Di bahasa Indonesia, A paling sering muncul: hitung huruf sandinya!",
   tools: { showKey: false, aid: "none", frequency: true, lives: 3 },
   levels: [
