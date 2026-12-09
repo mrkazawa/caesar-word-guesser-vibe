@@ -9,13 +9,6 @@ const EDGE_MARGIN = 12;
 /** How far the bubble's arrow stays from its corners. */
 const ARROW_INSET = 20;
 
-/** Height of the sticky action bar, which covers the bottom of the page (except for its own buttons). */
-function coveredBottom(target: HTMLElement): number {
-  const bar = document.querySelector(".actions");
-  if (!bar || bar.contains(target)) return 0;
-  return bar.getBoundingClientRect().height;
-}
-
 /**
  * Tutorial overlay: dims the screen, rings the element a step points at, and
  * shows a speech bubble. Info steps wait for "Oke"; action steps let taps
@@ -47,7 +40,8 @@ export class Coach {
   start(): void {
     document.body.append(this.layer);
     window.addEventListener("resize", this.reposition);
-    window.addEventListener("scroll", this.reposition, { passive: true });
+    // Capture, so scrolling inside the board (not just the page) moves the bubble too.
+    document.addEventListener("scroll", this.reposition, { capture: true, passive: true });
     // Tiles and the pad animate in: measure again once they have settled.
     document.addEventListener("animationend", this.reposition, true);
     this.show();
@@ -80,7 +74,7 @@ export class Coach {
   /** Removes the overlay without counting the tutorial as seen (the player left mid-way). */
   dispose(): void {
     window.removeEventListener("resize", this.reposition);
-    window.removeEventListener("scroll", this.reposition);
+    document.removeEventListener("scroll", this.reposition, { capture: true });
     document.removeEventListener("animationend", this.reposition, true);
     this.layer.remove();
   }
@@ -103,26 +97,11 @@ export class Coach {
     requestAnimationFrame(() => this.place());
   }
 
-  /**
-   * Scrolls the page so the target and the bubble both show, and a tile to
-   * tap is never left under the action bar (on a phone it often starts below
-   * the fold).
-   */
+  /** Brings the target into view inside the scrolling board (on a phone it may start below the fold). */
   private reveal(): void {
     const step = this.current;
     const target = step ? this.locate(step) : null;
-    if (!target) return;
-    const rect = target.getBoundingClientRect();
-    const bubble = this.bubble.getBoundingClientRect().height + BUBBLE_GAP + SPOT_PADDING;
-    const bottom = window.innerHeight - coveredBottom(target) - EDGE_MARGIN;
-    const top = EDGE_MARGIN + SPOT_PADDING;
-    const fitsBelow = rect.top >= top && rect.bottom + bubble <= bottom;
-    const fitsAbove = rect.top - bubble >= top && rect.bottom <= bottom;
-    if (fitsBelow || fitsAbove) return;
-    const roomForBoth = rect.height + bubble <= bottom - top;
-    // Room for both: target at the top, bubble under it. A tall target: its top at the top, bubble over its lower part.
-    const shift = roomForBoth || rect.top > top ? rect.top - top : rect.bottom - bottom;
-    window.scrollBy({ top: shift, behavior: "auto" });
+    target?.scrollIntoView({ block: "nearest", behavior: "auto" });
   }
 
   private place(): void {

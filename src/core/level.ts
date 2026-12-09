@@ -1,14 +1,8 @@
 /** Where a tutorial bubble points. */
-export type CoachFocus = "message" | "key" | "crib" | "hud" | "wheel" | "turn" | "freq" | "pad" | "none";
+export type CoachFocus = "message" | "key" | "table" | "strip" | "hud" | "keyboard" | "freq" | "hint" | "none";
 
-/**
- * What an action step waits for: the wheel reaching a shift (turned with the
- * arrows), a cipher letter being picked, or a guess for the picked letter.
- */
-export type CoachWait =
-  | { readonly kind: "shift"; readonly shift: number }
-  | { readonly kind: "select"; readonly letter: string }
-  | { readonly kind: "guess"; readonly letter: string };
+/** What an action step waits for: a slot under a cipher letter being picked, or a letter typed into it. */
+export type CoachWait = { readonly kind: "select"; readonly letter: string } | { readonly kind: "guess"; readonly letter: string };
 
 /** One tutorial step; a step without `wait` waits for "Oke". */
 export interface CoachStep {
@@ -18,28 +12,30 @@ export interface CoachStep {
   readonly wait?: CoachWait;
 }
 
-/** A piece of the message the player already knows (a "crib"), at a character position. */
+/** A piece of the message the player is told up front (a "crib"), at a character position. */
 export interface Crib {
   readonly at: number;
   readonly text: string;
 }
 
-/** One way to change the wheels: a notch with the arrows, or a guess that sets a wheel in one go. */
-export type Move =
-  | { readonly kind: "turn"; readonly wheel: number; readonly step: 1 | -1 }
-  | { readonly kind: "jump"; readonly wheel: number; readonly shift: number };
+/**
+ * The reference beside the message: the full plain-to-cipher table (with
+ * the key), a bare alphabet strip to count along, or nothing.
+ */
+export type Aid = "table" | "strip" | "none";
 
-/** What the player gets to use in a level; each chapter adds one. */
+/** What a level shows the player. Less shown is what makes it harder. */
 export interface Tools {
-  /** The key is printed on the level (chapter 1). */
+  /** The key is printed on the level. */
   readonly showKey: boolean;
-  /** Pick a cipher letter, say which letter it really is, and the wheel jumps there. */
-  readonly guess: boolean;
+  readonly aid: Aid;
   /** The letter-count chart of the cipher text. */
   readonly frequency: boolean;
+  /** Mistakes that end the round; 0 for no limit. */
+  readonly lives: number;
 }
 
-/** One puzzle, campaign or challenge. Everything numeric is precomputed offline. */
+/** One puzzle, campaign or challenge. */
 export interface Level {
   /** "2-7": chapter 2, level 7; "T3": the third challenge round. */
   readonly id: string;
@@ -53,30 +49,24 @@ export interface Level {
   readonly keys: readonly number[];
   readonly tools: Tools;
   readonly cribs: readonly Crib[];
-  /** Fewest moves that open the message (breadth-first search): three stars. */
-  readonly par: number;
-  /** A move list that reaches par, replayed by the tests and the play-test. */
-  readonly solution: readonly Move[];
-  /** A short "Tahukah kamu?" fact about the word. */
+  /** Plain letters whose cipher letter the table leaves as "?", to be counted out. */
+  readonly blanks: readonly string[];
+  /** A short "Tahukah kamu?" fact about the message. */
   readonly fact: string;
   readonly learn: string;
   readonly coach?: readonly CoachStep[];
 }
 
 export const MAX_STARS = 3;
-/** Moves over par that still earn two stars: one wrong guess and the right one, say. */
-export const NEAR_PAR_MOVES = 2;
-/** A hint counts as this many moves, so asking is never cheaper than thinking. */
-export const HINT_COST = 2;
+/** Mistakes (hints included) that still earn two stars: the level's par. */
+export const MISTAKE_BUDGET = 2;
+/** The lives a Sulit round gives. */
+export const SULIT_LIVES = 3;
 
-/** Three stars at par, two within NEAR_PAR_MOVES of it, one for any other opened message. */
-export function starsFor(par: number, cost: number): number {
-  if (cost <= par) return MAX_STARS;
-  if (cost <= par + NEAR_PAR_MOVES) return MAX_STARS - 1;
+/** ★★★ with no mistake and no hint, ★★ within MISTAKE_BUDGET, ★ for any other solve, nothing for a failed round. */
+export function starsFor(cost: number, failed = false): number {
+  if (failed) return 0;
+  if (cost <= 0) return MAX_STARS;
+  if (cost <= MISTAKE_BUDGET) return MAX_STARS - 1;
   return 1;
-}
-
-/** The best stars still possible after spending `cost`, for the live HUD. */
-export function reachableStars(par: number, cost: number): number {
-  return starsFor(par, Math.max(cost, par));
 }

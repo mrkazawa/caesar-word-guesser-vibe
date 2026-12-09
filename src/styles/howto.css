@@ -99,11 +99,9 @@
   color: var(--gold);
 }
 
-.wheel.demo-wheel {
-  width: min(16.25rem, 100%);
-  margin: 0 auto;
-  cursor: default;
-  touch-action: auto;
+.demo-table .table-row {
+  grid-template-columns: repeat(6, 2.5rem);
+  justify-content: center;
 }
 
 .demo-tiles.message {
@@ -137,4 +135,20 @@
 
 .demo-bar b {
   font-size: 1.25rem;
+}
+
+.demo-strip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.demo-strip .strip-row {
+  grid-template-columns: repeat(6, 2.75rem);
+}
+
+.demo-strip .strip-cell {
+  display: grid;
+  place-items: center;
 }

@@ -5,6 +5,7 @@ export interface AuthoredLevel {
   readonly plain: string;
   readonly keys: readonly number[];
   readonly cribs?: readonly Crib[];
+  readonly blanks?: readonly string[];
   readonly fact: string;
   readonly learn: string;
   readonly coach?: readonly CoachStep[];
@@ -12,8 +13,9 @@ export interface AuthoredLevel {
 
 export interface Chapter {
   readonly name: string;
+  /** Which difficulty the chapter plays like, shown on its tab. */
+  readonly style: string;
   readonly blurb: string;
-  /** The one idea this chapter adds, named for the "what's new" banner. */
   readonly tools: Tools;
   readonly levels: readonly AuthoredLevel[];
 }

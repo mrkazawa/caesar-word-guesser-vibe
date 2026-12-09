@@ -18,3 +18,31 @@ export function leaderboardList(entries: readonly ScoreEntry[], highlightAt?: nu
   });
   return el("ol", { class: "leaderboard" }, rows);
 }
+
+export interface ChipGroup<T> {
+  readonly label: string;
+  readonly options: readonly T[];
+  readonly selected: T;
+  readonly text: (option: T) => string;
+  readonly pick: (option: T) => void;
+  /** Radio chips choose a setting; tabs switch which board is shown. */
+  readonly role?: "radio" | "tab";
+}
+
+/** A row of chips for difficulty or duration, on the setup screen and the Papan Skor. */
+export function chipGroup<T>(group: ChipGroup<T>): HTMLElement {
+  const role = group.role ?? "radio";
+  const checked = role === "radio" ? "aria-checked" : "aria-selected";
+  return el(
+    "div",
+    { class: "duration-chips", attrs: { role: role === "radio" ? "radiogroup" : "tablist", "aria-label": group.label } },
+    group.options.map((option) =>
+      el("button", {
+        class: `duration-chip${option === group.selected ? " selected" : ""}`,
+        text: group.text(option),
+        attrs: { type: "button", role, [checked]: String(option === group.selected) },
+        on: { click: () => group.pick(option) },
+      }),
+    ),
+  );
+}

@@ -7,6 +7,7 @@ import "./styles/challenge.css";
 import { hashToRoute, routeToHash, type App, type Route, type Screen } from "./app.ts";
 import { Sound } from "./audio.ts";
 import { CHALLENGE_DURATIONS } from "./core/challenge.ts";
+import { DEFAULT_DIFFICULTY } from "./core/difficulty.ts";
 import { LEVELS } from "./levels.ts";
 import { Leaderboard } from "./leaderboard.ts";
 import { Progress } from "./progress.ts";
@@ -30,9 +31,9 @@ function screenFor(route: Route, app: App): Screen {
     case "challenge":
       return challengeSetupScreen;
     case "challenge-play":
-      return challengePlayScreen(route.duration);
+      return challengePlayScreen(route.difficulty, route.duration);
     case "scores":
-      return scoresScreen(route.duration ?? CHALLENGE_DURATIONS[0]);
+      return scoresScreen(route.difficulty ?? DEFAULT_DIFFICULTY, route.duration ?? CHALLENGE_DURATIONS[0]);
     case "play":
       // A locked level link falls back to the furthest level reached.
       return gameScreen(app.progress.isUnlocked(route.index) ? route.index : app.progress.nextIndex());

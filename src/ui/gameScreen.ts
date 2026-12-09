@@ -1,11 +1,11 @@
 import type { App, Screen } from "../app.ts";
-import { starsFor, type CoachStep, type Level } from "../core/level.ts";
+import { starsFor, type CoachFocus, type CoachStep, type Level } from "../core/level.ts";
 import { LEVELS, chapterName } from "../levels.ts";
 import { Coach } from "./coach.ts";
 import { ICONS, el, iconButton } from "./dom.ts";
-import { onPuzzleKey } from "./puzzleKeys.ts";
+import { HINT_KEY, SECOND_KEY, onPuzzleKey } from "./puzzleKeys.ts";
 import { PuzzlePlay, type PuzzleInput } from "./puzzlePlay.ts";
-import { showWin } from "./results.ts";
+import { showFail, showWin, type ResultActions } from "./results.ts";
 
 const COACH_START_DELAY_MS = 450;
 
@@ -15,9 +15,15 @@ export function actionButton(icon: string, label: string, key: string, run: () =
   return button;
 }
 
-/** The first tile showing a cipher letter, which a "pick this letter" step points at. */
+/** The first empty slot under a cipher letter, which a "pick this slot" step points at. */
 function tileOf(play: PuzzlePlay, letter: string): HTMLElement | null {
-  return play.message.tileAt(play.level.cipher.indexOf(letter));
+  const position = [...play.level.cipher].findIndex((char, i) => char === letter && !play.puzzle.isFilled(i));
+  return play.message.tileAt(position);
+}
+
+/** The board scrolls; the keyboard and buttons stay docked under it. */
+export function playLayout(play: PuzzlePlay, actions: HTMLElement): HTMLElement {
+  return el("div", { class: "play-area" }, [el("div", { class: "board" }, play.boardParts()), el("div", { class: "dock" }, [play.keyboard.root, actions])]);
 }
 
 /** A campaign level: the shared puzzle plus tutorial coach, stars, progress and results. */
@@ -27,6 +33,7 @@ class GameController {
   private readonly level: Level;
   readonly play: PuzzlePlay;
   readonly actions: HTMLElement;
+  private readonly hintButton: HTMLButtonElement;
   private coach: Coach | null = null;
   private readonly startedAt = Date.now();
 
@@ -36,21 +43,17 @@ class GameController {
     this.level = LEVELS[index];
     this.play = new PuzzlePlay(this.level, { sound: app.sound, reduceMotion: app.progress.settings.reduceMotion }, {
       onSolved: () => this.finish(),
+      onFailed: () => this.failed(),
       allow: (input) => this.allowedByCoach(input),
       onRefused: () => this.coach?.nudge(),
       onAction: (input) => this.afterAction(input),
     });
-    const [back, forward] = this.play.turnButtons;
-    this.actions = el("div", { class: "actions" }, [
-      actionButton(ICONS.restart, "Ulang", "R", () => this.guarded(() => this.play.reset())),
-      actionButton(ICONS.hint, "Petunjuk", "H", () => this.guarded(() => this.play.showHint())),
-      back,
-      forward,
-    ]);
+    this.hintButton = actionButton(ICONS.hint, "Petunjuk", HINT_KEY, () => this.guarded(() => this.play.showHint()));
+    this.actions = el("div", { class: "actions" }, [actionButton(ICONS.restart, "Ulang", SECOND_KEY, () => this.guarded(() => this.play.reset())), this.hintButton]);
   }
 
   layout(): HTMLElement {
-    return el("div", { class: "play-area" }, [el("div", { class: "board" }, this.play.boardParts()), this.play.tool, this.actions]);
+    return playLayout(this.play, this.actions);
   }
 
   startCoach(): void {
@@ -79,17 +82,17 @@ class GameController {
   private locate(step: CoachStep): HTMLElement | null {
     const { play } = this;
     const wait = step.wait;
-    if (wait?.kind === "select") return step.focus === "freq" ? play.freq?.barFor(wait.letter) ?? null : tileOf(play, wait.letter);
-    if (wait?.kind === "guess") return play.pad.keyFor(wait.letter);
-    const targets: Record<string, HTMLElement | null> = {
+    if (wait?.kind === "select") return tileOf(play, wait.letter);
+    if (wait?.kind === "guess") return play.keyboard.keyFor(wait.letter);
+    const targets: Record<CoachFocus, HTMLElement | null> = {
       message: play.message.root,
-      key: play.clues.root,
-      crib: play.clues.root,
+      key: play.level.cribs.length > 0 ? play.clues : play.hud.root,
+      table: play.aid,
+      strip: play.aid,
       hud: play.hud.root,
-      wheel: play.wheel.root,
-      turn: play.turnButtons[1],
+      keyboard: play.keyboard.root,
       freq: play.freq?.root ?? null,
-      pad: play.pad.root,
+      hint: this.hintButton,
       none: null,
     };
     return targets[step.focus];
@@ -100,16 +103,13 @@ class GameController {
     const wait = this.coach?.current?.wait;
     if (!this.coach) return true;
     if (!wait) return false;
-    if (wait.kind === "shift") return input.kind === "turn" && input.step === 1 && this.play.puzzle.shifts[0] < wait.shift;
-    if (wait.kind === "select") return input.kind === "select" && input.letter === wait.letter;
-    return input.kind === "guess" && input.letter === wait.letter;
+    return input.kind === wait.kind && "letter" in input && input.letter === wait.letter;
   }
 
   private afterAction(input: PuzzleInput): void {
     const wait = this.coach?.current?.wait;
     if (!this.coach || !wait) return;
-    const reached = wait.kind === "shift" ? this.play.puzzle.shifts[0] === wait.shift : input.kind === wait.kind;
-    if (reached) this.coach.advance();
+    if (input.kind === wait.kind) this.coach.advance();
     this.coach?.refresh();
   }
 
@@ -122,16 +122,26 @@ class GameController {
   private finish(): void {
     this.coach?.stop();
     const { puzzle } = this.play;
-    const stars = starsFor(this.level.par, puzzle.cost);
+    const stars = starsFor(puzzle.cost);
     const timeMs = Date.now() - this.startedAt;
     const newBest = this.app.progress.recordWin(this.level, { stars, cost: puzzle.cost, timeMs });
     this.app.sound.win();
-    const info = { level: this.level, stars, cost: puzzle.cost, timeMs, bestCost: this.app.progress.bestOf(this.level) ?? puzzle.cost, newBest, isLast: this.index === LEVELS.length - 1 };
-    showWin(info, this.app.sound, {
+    const info = { level: this.level, stars, mistakes: puzzle.mistakes, hints: puzzle.hints, timeMs, bestCost: this.app.progress.bestOf(this.level) ?? puzzle.cost, newBest, isLast: this.index === LEVELS.length - 1 };
+    showWin(info, this.app.sound, this.resultActions());
+  }
+
+  /** Out of lives: nothing is recorded, the level just waits for another go. */
+  private failed(): void {
+    this.coach?.stop();
+    showFail(this.level, this.resultActions());
+  }
+
+  private resultActions(): ResultActions {
+    return {
       next: () => this.app.go({ name: "play", index: this.index + 1 }),
       replay: () => this.app.go({ name: "play", index: this.index }),
       levels: () => this.app.go({ name: "levels", chapter: this.level.chapter }),
-    });
+    };
   }
 }
 

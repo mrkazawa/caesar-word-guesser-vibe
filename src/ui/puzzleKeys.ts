@@ -8,37 +8,30 @@ export interface FrameKeys {
   readonly back: () => void;
 }
 
-const TURN_KEYS: Readonly<Record<string, 1 | -1>> = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 };
+/** Digits, not letters, for the buttons: every letter is something to type. */
+export const HINT_KEY = "1";
+export const SECOND_KEY = "2";
 
-/** With the pad open, a letter key is the guess and Esc closes the pad. */
-function padKey(event: KeyboardEvent, play: PuzzlePlay): boolean {
-  const letter = event.key.toUpperCase();
-  if (event.key === "Escape") play.cancelPad();
-  else if (isLetter(letter)) play.guess(letter);
-  else return false;
-  return true;
-}
+const MOVE_KEYS: Readonly<Record<string, 1 | -1>> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 
 /**
- * Keyboard play shared by levels and the challenge: arrows turn the wheel,
- * 1/2 pick a wheel, H hint, R restart, S skip, Esc back; letters answer the pad.
+ * Keyboard play shared by levels and the challenge: A–Z types into the
+ * picked slot, Backspace erases, arrows move between empty slots, 1 hint,
+ * 2 restart (levels) or skip (challenge), Esc back.
  */
 export function onPuzzleKey(event: KeyboardEvent, play: PuzzlePlay, frame: FrameKeys): void {
   if (event.metaKey || event.altKey || event.ctrlKey) return;
-  if (play.isPadOpen && padKey(event, play)) {
-    event.preventDefault();
-    return;
-  }
-  const step = TURN_KEYS[event.key];
+  const letter = event.key.toUpperCase();
+  const step = MOVE_KEYS[event.key];
   const shortcuts: Record<string, (() => void) | undefined> = {
-    h: frame.hint,
-    r: frame.reset,
-    s: frame.skip,
-    "1": () => play.switchWheel(0),
-    "2": () => play.switchWheel(1),
-    escape: frame.back,
+    [HINT_KEY]: frame.hint,
+    [SECOND_KEY]: frame.reset ?? frame.skip,
+    Backspace: () => play.erase(),
+    Escape: frame.back,
   };
-  const run = step ? () => play.turn(step) : shortcuts[event.key.toLowerCase()];
+  let run = shortcuts[event.key];
+  if (isLetter(letter)) run = () => play.type(letter);
+  else if (step) run = () => play.move(step);
   if (!run) return;
   event.preventDefault();
   run();

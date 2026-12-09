@@ -1,5 +1,5 @@
 import type { Sound } from "../audio.ts";
-import { MAX_STARS, type Level } from "../core/level.ts";
+import { MAX_STARS, MISTAKE_BUDGET, type Level } from "../core/level.ts";
 import { ICONS, el, formatClock, starRow } from "./dom.ts";
 import { openModal } from "./modal.ts";
 
@@ -12,7 +12,8 @@ const BURST_COLORS = 4;
 export interface WinInfo {
   readonly level: Level;
   readonly stars: number;
-  readonly cost: number;
+  readonly mistakes: number;
+  readonly hints: number;
   readonly timeMs: number;
   readonly bestCost: number;
   readonly newBest: boolean;
@@ -26,8 +27,11 @@ export interface ResultActions {
 }
 
 function verdict(info: WinInfo): string {
-  if (info.stars === MAX_STARS) return `Sempurna! ${info.cost} langkah, sama dengan par.`;
-  return `Terbuka dengan ${info.cost} langkah. Par ${info.level.par}: bisa lebih hemat?`;
+  if (info.stars === MAX_STARS) return "Sempurna! Tanpa kesalahan, tanpa petunjuk.";
+  const cost = info.mistakes + info.hints;
+  const hints = info.hints > 0 ? ` (${info.hints} dari petunjuk)` : "";
+  if (info.stars === MAX_STARS - 1) return `${cost} kesalahan${hints}, masih dalam batas ${MISTAKE_BUDGET}. Bisa tanpa salah?`;
+  return `${cost} kesalahan${hints}, lewat dari batas ${MISTAKE_BUDGET}. Hitung kuncinya dulu, baru ketik.`;
 }
 
 /** Stars pop in one by one, each with its own note. */
@@ -56,7 +60,12 @@ function card(className: string, title: string, text: string): HTMLElement {
 
 function statsRow(info: WinInfo): HTMLElement {
   const stat = (label: string, value: string, kind = ""): HTMLElement => el("span", { class: `stat ${kind}` }, [el("small", { text: label }), el("strong", { text: value })]);
-  return el("div", { class: "stats-row" }, [stat("Langkahmu", String(info.cost)), stat("Par", String(info.level.par), "par"), stat("Terbaik", String(info.bestCost)), stat("Waktu", formatClock(info.timeMs))]);
+  return el("div", { class: "stats-row" }, [
+    stat("Kesalahan", String(info.mistakes + info.hints)),
+    stat("Batas ★★", String(MISTAKE_BUDGET), "par"),
+    stat("Terbaik", String(info.bestCost)),
+    stat("Waktu", formatClock(info.timeMs)),
+  ]);
 }
 
 export function showWin(info: WinInfo, sound: Sound, actions: ResultActions): void {
@@ -81,4 +90,21 @@ export function showWin(info: WinInfo, sound: Sound, actions: ResultActions): vo
     actions: [nextAction, { label: "Ulangi", icon: ICONS.restart, run: actions.replay }, ...(info.isLast ? [] : [{ label: "Pilih Level", icon: ICONS.grid, run: actions.levels }])],
   });
   revealStars(stars, info.stars, sound);
+}
+
+/** Out of lives: no stars and nothing saved; try again or pick another level. */
+export function showFail(level: Level, actions: ResultActions): void {
+  openModal({
+    title: "Nyawa habis!",
+    className: "win fail",
+    body: [
+      starRow(0, MAX_STARS, "stars big"),
+      el("p", { class: "modal-text", text: `${level.tools.lives} huruf salah, jadi pesan ${level.id} belum terbuka.` }),
+      card("learn", "Kiat", "Cari kuncinya dulu dari petunjuk atau grafik huruf, baru ketik. Satu huruf benar membuka semua huruf yang sama."),
+    ],
+    actions: [
+      { label: "Coba lagi", kind: "primary", icon: ICONS.restart, run: actions.replay },
+      { label: "Pilih Level", icon: ICONS.grid, run: actions.levels },
+    ],
+  });
 }

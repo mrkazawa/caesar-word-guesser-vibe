@@ -1,5 +1,6 @@
 import type { Sound } from "./audio.ts";
 import { CHALLENGE_DURATIONS, type ChallengeDuration } from "./core/challenge.ts";
+import { DEFAULT_DIFFICULTY, isDifficulty, type Difficulty } from "./core/difficulty.ts";
 import type { Leaderboard } from "./leaderboard.ts";
 import type { Progress } from "./progress.ts";
 
@@ -9,8 +10,8 @@ export type Route =
   | { readonly name: "play"; readonly index: number }
   | { readonly name: "howto" }
   | { readonly name: "challenge" }
-  | { readonly name: "challenge-play"; readonly duration: ChallengeDuration }
-  | { readonly name: "scores"; readonly duration?: ChallengeDuration };
+  | { readonly name: "challenge-play"; readonly difficulty: Difficulty; readonly duration: ChallengeDuration }
+  | { readonly name: "scores"; readonly difficulty?: Difficulty; readonly duration?: ChallengeDuration };
 
 /** What every screen gets: saved progress, sound, scores and navigation. */
 export interface App {
@@ -37,9 +38,9 @@ export function routeToHash(route: Route): string {
     case "challenge":
       return "#/tantangan";
     case "challenge-play":
-      return `#/tantangan/${route.duration}`;
+      return `#/tantangan/${route.difficulty}/${route.duration}`;
     case "scores":
-      return `#/papan-skor/${route.duration ?? CHALLENGE_DURATIONS[0]}`;
+      return `#/papan-skor/${route.difficulty ?? DEFAULT_DIFFICULTY}/${route.duration ?? CHALLENGE_DURATIONS[0]}`;
   }
 }
 
@@ -47,14 +48,19 @@ function findDuration(seconds: number): ChallengeDuration | undefined {
   return CHALLENGE_DURATIONS.find((candidate) => candidate === seconds);
 }
 
+function challengeRoute(name: string, difficultyArg: string | undefined, durationArg: string | undefined): Route {
+  const difficulty = isDifficulty(difficultyArg) ? difficultyArg : undefined;
+  const duration = findDuration(Number(durationArg));
+  if (name === "papan-skor") return { name: "scores", difficulty, duration };
+  return difficulty && duration ? { name: "challenge-play", difficulty, duration } : { name: "challenge" };
+}
+
 export function hashToRoute(hash: string, levelCount: number): Route {
-  const [, name, arg] = hash.replace(/^#/, "").split("/");
+  const [, name, arg, extra] = hash.replace(/^#/, "").split("/");
   const number = Number(arg);
   if (name === "level" && Number.isInteger(number) && number >= 1) return { name: "levels", chapter: number - 1 };
   if (name === "main" && Number.isInteger(number) && number >= 1 && number <= levelCount) return { name: "play", index: number - 1 };
   if (name === "cara-main") return { name: "howto" };
-  if (name === "papan-skor") return { name: "scores", duration: findDuration(number) };
-  if (name !== "tantangan") return { name: "home" };
-  const duration = findDuration(number);
-  return duration ? { name: "challenge-play", duration } : { name: "challenge" };
+  if (name === "papan-skor" || name === "tantangan") return challengeRoute(name, arg, extra);
+  return { name: "home" };
 }
