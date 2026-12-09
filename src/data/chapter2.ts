@@ -3,7 +3,7 @@ import type { Chapter } from "./chapterTypes.ts";
 /** Chapter 2 (Sedang): the key is given but no table; count the shift on a bare alphabet strip. */
 export const CHAPTER_2: Chapter = {
   name: "Hitung Geser",
-  style: "Sedang",
+  difficulty: "sedang",
   blurb: "Tabelnya hilang. Kuncinya masih ada, jadi hitung sendiri gesernya di jalur alfabet.",
   tools: { showKey: true, aid: "strip", frequency: false, lives: 0 },
   levels: [

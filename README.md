@@ -18,14 +18,18 @@ Live: https://caesar-word-guesser-vibe.vercel.app, deployed by Vercel from
   A–Z keyboard or a real one; typing moves to the next empty slot and
   Backspace clears a wrong letter. Letters already tried wrong for a slot
   are struck out on the keyboard and don't count twice.
-- 32 levels in 4 chapters whose help shrinks as they go:
+- 32 levels in three difficulty tabs, Mudah (8) → Sedang (16) → Sulit (8),
+  each with its star total; *Pilih Level* opens on the tab of the next
+  level, and the Mudah / Sedang / Sulit badge shows on every level card, in
+  the game header and on the results. Levels still unlock one at a time.
+  The 4 chapters sit whole inside the tabs, and their help shrinks as they go:
   - *Tabel Sandi* (Mudah): the key and a full plain-to-cipher table, with a
     few cells left as "?" to count out in later levels; tutorial 1-1 and 1-2
     coach typing a letter and the cryptogram rule.
   - *Hitung Geser* (Sedang): the key but no table; count the shift on a
     bare alphabet strip (tap a letter, step the marker with ◀ ▶).
     Backward keys and ROT13.
-  - *Huruf Bocoran*: the key is hidden, but a letter or a word has leaked
+  - *Huruf Bocoran* (Sedang): the key is hidden, but a letter or a word has leaked
     (a crib); count from it to find the key. Longer phrases.
   - *Analisis Frekuensi* (Sulit): no key, no strip, three lives; the
     letter-count chart (in Indonesian, A is the most common letter), ending
@@ -52,7 +56,10 @@ Live: https://caesar-word-guesser-vibe.vercel.app, deployed by Vercel from
   `tebak-kata:challenge:v1`). No backend. Saves from the wheel version keep
   their stars and times (level ids are unchanged); its move counts and
   tutorial flags are dropped, and its challenge boards become the Sedang
-  boards. The original version's leaderboard, school and phone entries are
+  boards. Grouping the chapters into difficulty tabs kept every level id
+  and the play order, so chapter-tab saves load unchanged, and old
+  `#/level/2` bookmarks open that chapter's tab. The original version's
+  leaderboard, school and phone entries are
   deleted on first load; only the remembered name is kept.
 
 ## Develop
@@ -68,7 +75,8 @@ npm run levels                  # regenerate src/data/levels.json
 
 ## How the levels are made
 
-`src/data/chapter1.ts` … `chapter4.ts` hold the hand-written messages,
+`src/data/chapter1.ts` … `chapter4.ts` hold each chapter's difficulty tab
+and the hand-written messages,
 keys, leaked letters, table blanks, facts, tutorial steps and "what you
 learned" texts. `src/data/levelset.ts` turns each into a level
 (`src/core/build.ts`): it encrypts the message and checks it is fair. For

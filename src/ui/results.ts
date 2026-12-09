@@ -1,6 +1,7 @@
 import type { Sound } from "../audio.ts";
 import { MAX_STARS, MISTAKE_BUDGET, type Level } from "../core/level.ts";
-import { ICONS, el, formatClock, starRow } from "./dom.ts";
+import { levelDifficulty } from "../levels.ts";
+import { ICONS, difficultyBadge, el, formatClock, starRow } from "./dom.ts";
 import { openModal } from "./modal.ts";
 
 const STAR_REVEAL_MS = 260;
@@ -71,6 +72,7 @@ function statsRow(info: WinInfo): HTMLElement {
 export function showWin(info: WinInfo, sound: Sound, actions: ResultActions): void {
   const stars = starRow(info.stars, MAX_STARS, "stars big");
   const body = [
+    difficultyBadge(levelDifficulty(info.level)),
     el("div", { class: "stars-stage" }, [...(info.stars === MAX_STARS ? [burst()] : []), stars]),
     el("p", { class: "solved-word", text: info.level.plain }),
     el("p", { class: "modal-text", text: verdict(info) }),
@@ -98,6 +100,7 @@ export function showFail(level: Level, actions: ResultActions): void {
     title: "Nyawa habis!",
     className: "win fail",
     body: [
+      difficultyBadge(levelDifficulty(level)),
       starRow(0, MAX_STARS, "stars big"),
       el("p", { class: "modal-text", text: `${level.tools.lives} huruf salah, jadi pesan ${level.id} belum terbuka.` }),
       card("learn", "Kiat", "Cari kuncinya dulu dari petunjuk atau grafik huruf, baru ketik. Satu huruf benar membuka semua huruf yang sama."),

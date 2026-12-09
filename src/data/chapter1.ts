@@ -3,7 +3,7 @@ import type { Chapter } from "./chapterTypes.ts";
 /** Chapter 1 (Mudah): the key and the full table are given; read each letter off it. */
 export const CHAPTER_1: Chapter = {
   name: "Tabel Sandi",
-  style: "Mudah",
+  difficulty: "mudah",
   blurb: "Kunci dan tabel sandi sudah ada. Cari huruf sandi di baris bawah, lalu ketik huruf aslinya.",
   tools: { showKey: true, aid: "table", frequency: false, lives: 0 },
   levels: [

@@ -1,7 +1,7 @@
 import type { App, Screen } from "../app.ts";
 import { encrypt } from "../core/caesar.ts";
 import { MAX_STARS } from "../core/level.ts";
-import { LEVELS } from "../levels.ts";
+import { LEVELS, levelDifficulty } from "../levels.ts";
 import { ICONS, el } from "./dom.ts";
 
 const TITLE = "TEBAK KATA";
@@ -40,7 +40,7 @@ export const homeScreen: Screen = (app, root) => {
   ]);
   const menu = el("nav", { class: "home-menu" }, [
     play,
-    menuButton(ICONS.grid, "Pilih Level", () => app.go({ name: "levels", chapter: LEVELS[next].chapter })),
+    menuButton(ICONS.grid, "Pilih Level", () => app.go({ name: "levels", difficulty: levelDifficulty(LEVELS[next]) })),
     challenge,
     el("div", { class: "home-row" }, [menuButton(ICONS.book, "Cara Main", () => app.go({ name: "howto" })), menuButton(ICONS.gear, "Pengaturan", () => app.openSettings())]),
   ]);

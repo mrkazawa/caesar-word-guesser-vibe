@@ -1,3 +1,4 @@
+import type { Difficulty } from "../core/difficulty.ts";
 import type { CoachStep, Crib, Tools } from "../core/level.ts";
 
 export interface AuthoredLevel {
@@ -13,8 +14,8 @@ export interface AuthoredLevel {
 
 export interface Chapter {
   readonly name: string;
-  /** Which difficulty the chapter plays like, shown on its tab. */
-  readonly style: string;
+  /** The difficulty tab the chapter sits in (Mudah, Sedang or Sulit). */
+  readonly difficulty: Difficulty;
   readonly blurb: string;
   readonly tools: Tools;
   readonly levels: readonly AuthoredLevel[];

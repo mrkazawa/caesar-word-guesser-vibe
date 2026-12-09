@@ -1,0 +1,58 @@
+/* Mudah / Sedang / Sulit: the badge on level cards, the game header and results, and the level tabs. */
+.diff-badge {
+  display: inline-block;
+  padding: 1px 10px;
+  border-radius: 999px;
+  font-size: var(--fs-min);
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+  color: #1a1030;
+  background: var(--diff, var(--accent));
+}
+
+.diff-mudah {
+  --diff: #5be38a;
+}
+
+.diff-sedang {
+  --diff: #ffc23d;
+}
+
+.diff-sulit {
+  --diff: #ff8fa6;
+}
+
+/* Three tabs, all visible on a 360px phone. */
+.chapter-tabs.diff-tabs {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.diff-tab .diff-badge {
+  font-size: var(--fs-h3);
+}
+
+.diff-tab .tab-number {
+  color: var(--muted);
+}
+
+.tab-blurb {
+  max-width: 40em;
+  margin: 14px 0 0;
+  color: var(--muted);
+}
+
+.chapter-section + .chapter-section {
+  margin-top: 12px;
+}
+
+.topbar-title .title-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.puzzle-counter .diff-badge {
+  margin-right: 4px;
+}
