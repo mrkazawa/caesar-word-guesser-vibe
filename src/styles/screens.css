@@ -3,7 +3,7 @@
 }
 
 @keyframes screen-in {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0.01; /* not 0: Chrome skips first-contentful-paint for a paint at opacity 0 */ transform: translateY(10px); }
 }
 
 .topbar {
