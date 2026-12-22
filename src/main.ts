@@ -8,6 +8,7 @@ import "./styles/board.css";
 import "./styles/board-screen.css";
 import "./styles/setup.css";
 import "./styles/difficulty.css";
+import "./styles/short-phone.css";
 import { hashToRoute, routeToHash, type App, type Route, type Screen } from "./app.ts";
 import { Sound } from "./audio.ts";
 import { CHALLENGE_DURATIONS } from "./core/challenge.ts";

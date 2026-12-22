@@ -33,6 +33,13 @@
   background: linear-gradient(180deg, var(--bg-deep) 75%, transparent);
 }
 
+/* Wide screens do not scroll the round, so the bar blends into the background instead of a dark box. */
+@media (min-width: 900px) {
+  .challenge-bar {
+    background: none;
+  }
+}
+
 .clock-box {
   display: flex;
   flex-direction: column;
