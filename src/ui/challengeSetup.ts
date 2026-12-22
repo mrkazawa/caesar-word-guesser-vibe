@@ -1,17 +1,16 @@
-import type { Screen } from "../app.ts";
-import { CHALLENGE_DURATIONS, POINTS_PER_STAR, POINTS_PER_TIER, SOLVED_PER_TIER, type ChallengeDuration } from "../core/challenge.ts";
-import { DEFAULT_DIFFICULTY, DIFFICULTIES, DIFFICULTY_LABEL, isDifficulty, type Difficulty } from "../core/difficulty.ts";
-import { MAX_NAME_LENGTH } from "../leaderboard.ts";
+import type { App, Screen } from "../app.ts";
+import { POINTS_PER_STAR, POINTS_PER_TIER, SOLVED_PER_TIER, type ChallengeDuration } from "../core/challenge.ts";
 import { SKIP_PENALTY_MS } from "../core/run.ts";
-import { browserStore } from "../storage.ts";
-import { ICONS, el, formatClock, iconButton } from "./dom.ts";
+import type { Difficulty } from "../core/difficulty.ts";
+import { MAX_NAME_LENGTH, TOP_SCORES } from "../leaderboard.ts";
+import { boardRows, formatScore } from "./boardModel.ts";
+import { compactBoard, emptyBoard } from "./boardView.ts";
+import { rememberChoice, rememberedDifficulty, rememberedDuration } from "./challengeChoice.ts";
+import { ICONS, el, iconButton } from "./dom.ts";
 import { escapeTo } from "./keys.ts";
-import { chipGroup, leaderboardList } from "./leaderboardView.ts";
+import { boardLabel, difficultyChips, durationChips } from "./leaderboardView.ts";
 
-const DEFAULT_DURATION: ChallengeDuration = 120;
 const MS_PER_SECOND = 1000;
-const LAST_DURATION_KEY = "tebak-kata:challenge:duration";
-const LAST_DIFFICULTY_KEY = "tebak-kata:challenge:difficulty";
 
 /** What each difficulty gives, said in one line under the choice. */
 export const DIFFICULTY_HELP: Readonly<Record<Difficulty, string>> = {
@@ -19,25 +18,6 @@ export const DIFFICULTY_HELP: Readonly<Record<Difficulty, string>> = {
   sedang: "Kunci ada, tabel tidak. Hitung sendiri gesernya.",
   sulit: "Kunci rahasia, cuma 1 huruf bocoran atau grafik huruf. 3 nyawa per pesan.",
 };
-
-function rememberedDuration(): ChallengeDuration {
-  const saved = Number(browserStore().getItem(LAST_DURATION_KEY));
-  return CHALLENGE_DURATIONS.find((duration) => duration === saved) ?? DEFAULT_DURATION;
-}
-
-function rememberedDifficulty(): Difficulty {
-  const saved = browserStore().getItem(LAST_DIFFICULTY_KEY);
-  return isDifficulty(saved) ? saved : DEFAULT_DIFFICULTY;
-}
-
-function rememberChoice(difficulty: Difficulty, duration: ChallengeDuration): void {
-  try {
-    browserStore().setItem(LAST_DURATION_KEY, String(duration));
-    browserStore().setItem(LAST_DIFFICULTY_KEY, difficulty);
-  } catch (error) {
-    console.warn("Tebak Kata: could not save the challenge choice", error);
-  }
-}
 
 function rules(): HTMLElement {
   const items = [
@@ -49,60 +29,81 @@ function rules(): HTMLElement {
   return el("ul", { class: "rules" }, items.map((text) => el("li", { text })));
 }
 
-/** Pick a difficulty, a time and a name, see the top 10 and your best for that pair, then start. */
+interface SetupState {
+  difficulty: Difficulty;
+  duration: ChallengeDuration;
+}
+
+function personalBestText(app: App, state: SetupState, name: string): string {
+  const personal = app.leaderboard.personalBest(name, state.difficulty, state.duration);
+  if (personal === undefined) return "Belum ada skor terbaik untuk nama ini.";
+  return `Skor terbaikmu (${boardLabel(state.difficulty, state.duration)}): ${formatScore(personal)}`;
+}
+
+/** The chosen board's top 10, padded with empty slots so the card keeps its shape. */
+function boardPreview(app: App, state: SetupState, name: string): HTMLElement[] {
+  const entries = app.leaderboard.top(state.difficulty, state.duration);
+  const title = el("h2", { class: "board-title", html: ICONS.trophy }, [`10 Besar · ${boardLabel(state.difficulty, state.duration)}`]);
+  const list = entries.length === 0 ? emptyBoard(boardLabel(state.difficulty, state.duration)) : compactBoard(boardRows(entries, { playerName: name, slots: TOP_SCORES }));
+  return [title, list];
+}
+
+/** The live controls and texts the setup cards hold. */
+interface SetupParts {
+  readonly difficulty: HTMLElement;
+  readonly duration: HTMLElement;
+  readonly name: HTMLElement;
+  readonly help: HTMLElement;
+  readonly best: HTMLElement;
+}
+
+function cards(parts: SetupParts): HTMLElement[] {
+  return [
+    el("section", { class: "setup-card setup-intro" }, [el("h2", { class: "setup-title", html: ICONS.bolt }, ["Lawan waktu"]), rules()]),
+    el("section", { class: "setup-card setup-difficulty" }, [el("h3", { class: "field-label", text: "Tingkat kesulitan" }), parts.difficulty, parts.help]),
+    el("section", { class: "setup-card setup-options" }, [
+      el("h3", { class: "field-label", text: "Lama waktu" }),
+      parts.duration,
+      el("label", { class: "field-label", text: "Namamu (maks. 16 huruf)", attrs: { for: "player-name" } }),
+      parts.name,
+      parts.best,
+    ]),
+  ];
+}
+
+/** Pick a difficulty, a time and a name, see your best and the top scores for that pair, then start. */
 export const challengeSetupScreen: Screen = (app, root) => {
-  let difficulty = rememberedDifficulty();
-  let duration = rememberedDuration();
-  const board = el("div", { class: "board-slot" });
-  const difficultySlot = el("div");
+  const state: SetupState = { difficulty: rememberedDifficulty(), duration: rememberedDuration() };
   const help = el("p", { class: "difficulty-help" });
-  const chips = el("div");
-  const personal = el("p", { class: "personal-best" });
-  const name = el("input", { class: "name-input", attrs: { type: "text", maxlength: String(MAX_NAME_LENGTH), "aria-label": "Namamu", autocomplete: "nickname" } });
+  const best = el("p", { class: "personal-best", attrs: { "aria-live": "polite" } });
+  const preview = el("div", { class: "board-preview" });
+  const name = el("input", { class: "name-input", attrs: { id: "player-name", type: "text", maxlength: String(MAX_NAME_LENGTH), autocomplete: "nickname" } });
   name.value = app.leaderboard.playerName;
 
-  const showPersonal = (): void => {
-    const best = app.leaderboard.personalBest(name.value, difficulty, duration);
-    personal.textContent = best === undefined ? "Belum ada skor terbaik untuk nama ini." : `Skor terbaikmu (${DIFFICULTY_LABEL[difficulty]}, ${formatClock(duration * MS_PER_SECOND)}): ${best.toLocaleString("id-ID")}`;
-  };
   const render = (): void => {
-    difficultySlot.replaceChildren(chipGroup({ label: "Tingkat kesulitan", options: DIFFICULTIES, selected: difficulty, text: (option) => DIFFICULTY_LABEL[option], pick: (option) => ((difficulty = option), render()) }));
-    help.textContent = DIFFICULTY_HELP[difficulty];
-    chips.replaceChildren(chipGroup({ label: "Durasi", options: CHALLENGE_DURATIONS, selected: duration, text: (seconds) => formatClock(seconds * MS_PER_SECOND), pick: (seconds) => ((duration = seconds), render()) }));
-    board.replaceChildren(
-      el("h3", { class: "board-title", html: ICONS.trophy }, [`10 Besar · ${DIFFICULTY_LABEL[difficulty]} · ${formatClock(duration * MS_PER_SECOND)}`]),
-      leaderboardList(app.leaderboard.top(difficulty, duration)),
-    );
-    showPersonal();
+    help.textContent = DIFFICULTY_HELP[state.difficulty];
+    best.textContent = personalBestText(app, state, name.value);
+    preview.replaceChildren(...boardPreview(app, state, name.value));
   };
-  name.addEventListener("input", showPersonal);
+  name.addEventListener("input", render);
+  const difficulty = difficultyChips(state.difficulty, (picked) => ((state.difficulty = picked), render()), "radio");
+  const duration = durationChips(state.duration, (picked) => ((state.duration = picked), render()), "radio");
   render();
 
   const start = el("button", { class: "btn primary big", attrs: { type: "button" }, html: ICONS.bolt }, ["Mulai"]);
   start.addEventListener("click", () => {
     app.leaderboard.setPlayerName(name.value);
-    rememberChoice(difficulty, duration);
-    app.go({ name: "challenge-play", difficulty, duration });
+    rememberChoice(state.difficulty, state.duration);
+    app.go({ name: "challenge-play", difficulty: state.difficulty, duration: state.duration });
   });
-  const scores = el("button", { class: "btn ghost small", attrs: { type: "button" }, html: ICONS.scores, on: { click: () => app.go({ name: "scores", difficulty, duration }) } }, ["Papan Skor"]);
+  const fullBoard = el("button", { class: "btn ghost", attrs: { type: "button" }, html: ICONS.trophy, on: { click: () => app.go({ name: "scores", difficulty: state.difficulty, duration: state.duration }) } }, ["Papan Skor"]);
 
   root.append(
-    el("main", { class: "screen challenge-setup" }, [
+    el("main", { class: "screen setup-screen" }, [
       el("header", { class: "topbar" }, [iconButton(ICONS.back, "Beranda (Esc)", () => app.go({ name: "home" })), el("div", { class: "topbar-title" }, [el("strong", { text: "Tantangan" })]), el("span")]),
-      el("section", { class: "setup-card" }, [
-        el("h2", { class: "setup-title", html: ICONS.bolt }, ["Lawan waktu"]),
-        el("label", { class: "field-label", text: "Tingkat kesulitan" }),
-        difficultySlot,
-        help,
-        el("label", { class: "field-label", text: "Durasi" }),
-        chips,
-        el("label", { class: "field-label", text: "Namamu (maks. 16 huruf)" }),
-        name,
-        personal,
-        start,
-        rules(),
-      ]),
-      el("section", { class: "setup-card" }, [board, scores]),
+      ...cards({ difficulty, duration, name, help, best }),
+      el("div", { class: "setup-start" }, [start]),
+      el("section", { class: "setup-card setup-board" }, [preview, fullBoard]),
     ]),
   );
   start.focus();

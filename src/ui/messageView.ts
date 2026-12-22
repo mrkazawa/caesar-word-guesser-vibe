@@ -1,10 +1,13 @@
 import type { Puzzle } from "../core/puzzle.ts";
 import { el, replayClass } from "./dom.ts";
 
-/** Tile sizes in CSS pixels: as big as fits, never so small the letters crowd. */
-const MAX_TILE_PX = 68;
-/** On a phone, short words stop at this size so the keyboard still fits under the message. */
-const MAX_PHONE_TILE_PX = 44;
+/** Tile sizes in CSS pixels: as big as fits, never so small the letters crowd. Laptops grow them with the screen's height. */
+const MAX_TILE_PX = 120;
+const MAX_TILE_HEIGHT_SHARE = 0.11;
+/** On a phone, short words stop at this size so the keyboard still fits under the message; tall phones a little bigger. */
+const MAX_PHONE_TILE_PX = 56;
+const MIN_PHONE_TILE_PX = 44;
+const PHONE_TILE_HEIGHT_SHARE = 0.065;
 const PHONE_MAX_WIDTH_PX = 700;
 const MIN_TILE_PX = 26;
 const TILE_GAP_PX = 4;
@@ -53,6 +56,12 @@ export function bestTileSize(wordLengths: readonly number[], room: TileRoom): nu
     if (height < shortestHeight) [shortest, shortestHeight] = [tile, height];
   }
   return shortest;
+}
+
+/** The biggest tile a screen gets before the message's own fit: capped on phones, grown with the height elsewhere. */
+export function largestTile(screenWidth: number, screenHeight: number): number {
+  if (screenWidth < PHONE_MAX_WIDTH_PX) return Math.round(Math.min(MAX_PHONE_TILE_PX, Math.max(MIN_PHONE_TILE_PX, screenHeight * PHONE_TILE_HEIGHT_SHARE)));
+  return Math.round(Math.min(MAX_TILE_PX, Math.max(MIN_PHONE_TILE_PX, screenHeight * MAX_TILE_HEIGHT_SHARE)));
 }
 
 export interface MessageState {
@@ -167,7 +176,7 @@ export class MessageView {
     const style = getComputedStyle(this.root);
     const width = this.root.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
     if (width <= 0) return;
-    const largest = window.innerWidth < PHONE_MAX_WIDTH_PX ? MAX_PHONE_TILE_PX : MAX_TILE_PX;
+    const largest = largestTile(window.innerWidth, window.innerHeight);
     const tile = bestTileSize(this.wordLengths, { width, height: window.innerHeight * MESSAGE_HEIGHT_SHARE, largest });
     this.root.style.setProperty("--tile", `${tile}px`);
   }
