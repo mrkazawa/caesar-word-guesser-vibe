@@ -106,7 +106,9 @@ class ChallengeRun {
   private tick(): void {
     if (!this.tally) return;
     const remaining = this.tally.remainingMs(Date.now());
-    this.clock.textContent = formatClock(remaining);
+    const shown = formatClock(remaining);
+    // The clock shows whole seconds; rewriting the same text 5 times a second only forces repaints.
+    if (this.clock.textContent !== shown) this.clock.textContent = shown;
     this.clock.classList.toggle("warning", remaining <= WARNING_MS);
     if (remaining <= 0) this.end();
   }

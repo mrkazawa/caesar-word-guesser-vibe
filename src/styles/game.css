@@ -247,7 +247,8 @@
 
 .tile.selected .tile-slot {
   border-bottom-color: var(--teal);
-  animation: caret 1s steps(2) infinite;
+  /* The caret blinks a few times to show where typing goes, then stays lit: a waiting puzzle must not redraw forever. */
+  animation: caret 1s steps(2) 4;
 }
 
 @keyframes caret {

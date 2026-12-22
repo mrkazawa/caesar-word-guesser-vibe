@@ -62,12 +62,13 @@
   border: 2px dashed rgb(255 194 61 / 0.14);
   box-shadow: inset 0 0 0 3.5rem rgb(255 255 255 / 0.015), inset 0 0 0 3.6rem rgb(61 224 192 / 0.1);
   transform: translate(-50%, -50%);
-  animation: ambient-turn 90s linear infinite;
+  /* The wheel turns a little as the title opens, then rests: an endless turn kept the idle home redrawing. */
+  animation: ambient-turn 6s ease-out;
   pointer-events: none;
 }
 
 @keyframes ambient-turn {
-  to { transform: translate(-50%, -50%) rotate(360deg); }
+  from { transform: translate(-50%, -50%) rotate(-24deg); }
 }
 
 .home-top {
