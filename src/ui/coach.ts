@@ -1,11 +1,9 @@
 import type { CoachStep } from "../core/level.ts";
+import { chooseSpot } from "./coachPlacement.ts";
 import { el } from "./dom.ts";
 
 /** Gap between the spotlit element and the spotlight ring, in pixels. */
 const SPOT_PADDING = 8;
-const BUBBLE_GAP = 14;
-/** Distance kept from the viewport edges. */
-const EDGE_MARGIN = 12;
 /** How far the bubble's arrow stays from its corners. */
 const ARROW_INSET = 20;
 
@@ -118,19 +116,20 @@ export class Coach {
     this.placeBubble(rect);
   }
 
-  /** Below the target when there is room, above it otherwise, else on the roomier side; kept on screen. */
+  /**
+   * Keeps the cipher table (or alphabet strip) readable: the bubble goes beside
+   * the target, else past the table, and stays off the HUD, header and keyboard
+   * where it can. Kept on screen.
+   */
   private placeBubble(rect: DOMRect): void {
-    const bubble = this.bubble.getBoundingClientRect();
-    const below = rect.bottom + SPOT_PADDING + BUBBLE_GAP;
-    const above = rect.top - SPOT_PADDING - BUBBLE_GAP - bubble.height;
-    const fitsBelow = below + bubble.height <= window.innerHeight - EDGE_MARGIN;
-    const goBelow = fitsBelow || (above < EDGE_MARGIN && window.innerHeight - rect.bottom > rect.top);
-    const highest = window.innerHeight - EDGE_MARGIN - bubble.height;
-    const top = goBelow ? Math.min(below, highest) : Math.max(EDGE_MARGIN, above);
+    const bubble = { width: this.bubble.offsetWidth, height: this.bubble.offsetHeight };
+    const area = (selector: string): DOMRect | undefined => document.querySelector(selector)?.getBoundingClientRect();
+    const avoid = [area(".screen .hud"), area(".screen .topbar"), area(".screen .keyboard")].filter((rect) => rect !== undefined);
+    const clear = area(".screen .aid") ?? null;
+    const { left, top, side } = chooseSpot(rect, { clear, avoid }, bubble, { width: window.innerWidth, height: window.innerHeight });
     const centre = rect.left + rect.width / 2;
-    const left = Math.min(Math.max(EDGE_MARGIN, centre - bubble.width / 2), window.innerWidth - bubble.width - EDGE_MARGIN);
     this.bubble.style.cssText = `left:${left}px;top:${top}px`;
-    this.bubble.dataset.side = goBelow ? "below" : "above";
+    this.bubble.dataset.side = side;
     this.bubble.style.setProperty("--arrow-x", `${Math.min(Math.max(ARROW_INSET, centre - left), bubble.width - ARROW_INSET)}px`);
   }
 }

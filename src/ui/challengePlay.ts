@@ -198,7 +198,7 @@ class ChallengeRun {
         el("p", { class: "modal-text", text: `${tally.solved} pesan terbuka · ${tally.skipped} dilewati · ${DIFFICULTY_LABEL[this.difficulty]} · ${formatClock(this.duration * MS_PER_SECOND)}` }),
         el("p", { class: rank ? "badge-new" : "modal-text", text: resultMessage(tally.score, rank) }),
         el("h3", { class: "board-title", html: ICONS.trophy }, ["10 Besar"]),
-        leaderboardList(this.app.leaderboard.top(this.difficulty, this.duration), at),
+        leaderboardList(this.app.leaderboard.top(this.difficulty, this.duration), this.app.leaderboard.playerName, at),
       ],
       actions: [
         { label: "Main lagi", kind: "primary", icon: ICONS.bolt, run: () => this.app.go({ name: "challenge-play", difficulty: this.difficulty, duration: this.duration }) },

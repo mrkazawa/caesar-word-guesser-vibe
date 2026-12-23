@@ -48,6 +48,7 @@ export const ICONS = {
   next: svg('<path d="M9 5l7 7-7 7"/>'),
   bolt: svg('<path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="currentColor" stroke="none"/>'),
   trophy: svg('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0z"/><path d="M17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/>'),
+  erase: svg('<path d="M4 20h16"/><path d="M14.5 4.5l5 5-8.5 8.5H6l-2.5-2.5z"/><path d="M9.5 9.5l5 5"/>'),
   skip: svg('<path d="M5 5l9 7-9 7z" fill="currentColor"/><path d="M18 5v14"/>'),
   send: svg('<path d="M4 12l16-8-6 16-3-7z"/><path d="M11 13l9-9"/>'),
   scores: svg('<path d="M6 20V10M12 20V4M18 20v-7"/>'),

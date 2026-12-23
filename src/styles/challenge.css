@@ -11,102 +11,6 @@
   transform: translateY(3px);
 }
 
-/* Setup */
-.screen.challenge-setup {
-  display: grid;
-  /* minmax(0, …): the name field's intrinsic width must not push a 360px phone sideways with a fallback font. */
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-  width: 100%;
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: max(12px, env(safe-area-inset-top)) 16px 32px;
-  align-content: start;
-}
-
-@media (min-width: 760px) {
-  .screen.challenge-setup {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .screen.challenge-setup .topbar {
-    grid-column: 1 / -1;
-  }
-}
-
-.setup-card {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 20px;
-  border-radius: var(--radius);
-  background: rgb(255 255 255 / 0.05);
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-
-.setup-title,
-.board-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  font-size: 1.5rem;
-  line-height: 1.2;
-}
-
-.board-title {
-  font-size: var(--fs-h3);
-}
-
-.setup-title svg,
-.board-title svg {
-  color: var(--accent);
-}
-
-.rules {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-  padding-left: 22px;
-  line-height: 1.45;
-}
-
-.field-label {
-  margin-top: 4px;
-  font-size: var(--fs-min);
-  font-weight: 700;
-  color: var(--teal);
-}
-
-.duration-chips {
-  display: grid;
-  grid-auto-columns: 1fr;
-  grid-auto-flow: column;
-  gap: 8px;
-}
-
-.difficulty-help {
-  margin: 0;
-  line-height: 1.4;
-  color: var(--muted);
-}
-
-.duration-chip {
-  min-height: 52px;
-  border-radius: var(--radius-sm);
-  font-size: 1.25rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  background: rgb(255 255 255 / 0.07);
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-
-.duration-chip.selected {
-  color: var(--accent-ink);
-  background: var(--accent);
-  box-shadow: none;
-}
-
 .name-input {
   min-height: 52px;
   padding: 0 14px;
@@ -118,70 +22,6 @@
   box-shadow: inset 0 0 0 1px var(--line);
 }
 
-.setup-card .btn.big {
-  margin-top: 8px;
-}
-
-/* Leaderboard */
-.leaderboard {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.board-row {
-  display: grid;
-  grid-template-columns: 1.75rem minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  padding: 0 12px;
-  font-size: var(--fs-body);
-  border-radius: var(--radius-sm);
-  background: rgb(255 255 255 / 0.05);
-}
-
-.board-row.empty {
-  opacity: 0.4;
-}
-
-.board-row.mine {
-  background: rgb(255 194 61 / 0.16);
-  box-shadow: inset 0 0 0 2px var(--accent);
-}
-
-.board-rank {
-  font-weight: 700;
-  color: var(--muted);
-}
-
-.board-row:nth-child(1) .board-rank {
-  color: var(--star);
-}
-
-.board-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.board-solved {
-  font-size: var(--fs-min);
-  color: var(--muted);
-}
-
-.board-score {
-  font-size: 1.25rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.board-empty {
-  margin: 0;
-  color: var(--muted);
-}
-
 /* The run */
 /* The clock stays on screen however far the round scrolls. */
 .challenge-bar {
@@ -191,6 +31,13 @@
   grid-template-columns: var(--tap) 1fr auto;
   padding-block: 4px;
   background: linear-gradient(180deg, var(--bg-deep) 75%, transparent);
+}
+
+/* Wide screens do not scroll the round, so the bar blends into the background instead of a dark box. */
+@media (min-width: 900px) {
+  .challenge-bar {
+    background: none;
+  }
 }
 
 .clock-box {
@@ -363,30 +210,4 @@
   font-weight: 700;
   line-height: 1;
   color: var(--accent);
-}
-
-.modal .board-title {
-  align-self: flex-start;
-  margin-top: 8px;
-}
-
-.modal.challenge-results .leaderboard {
-  width: 100%;
-  text-align: left;
-}
-
-.personal-best {
-  margin: 0;
-  font-weight: 600;
-  color: var(--teal);
-}
-
-.screen.scores {
-  display: grid;
-  gap: 16px;
-  width: 100%;
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: max(12px, env(safe-area-inset-top)) 16px 32px;
-  align-content: start;
 }

@@ -1,0 +1,58 @@
+/*
+ * Short phones (360 × 640 and the like): everything needed to play fits
+ * without scrolling. Gaps and paddings shrink; every touch target stays at
+ * least 44 px high.
+ */
+@media (max-width: 899px) and (max-height: 739px) {
+  .screen.game,
+  .play-area,
+  .dock {
+    gap: 6px;
+  }
+
+  .board {
+    gap: 6px;
+    padding: 2px 2px 4px;
+  }
+
+  .hud-cell {
+    min-height: 44px;
+    padding: 0 4px;
+  }
+
+  .hud-value {
+    font-size: 1.25rem;
+  }
+
+  .message {
+    padding: 6px 8px;
+  }
+
+  .tile {
+    min-height: 48px;
+    padding: 2px 0;
+  }
+
+  .aid {
+    gap: 4px;
+    padding: 6px;
+  }
+
+  .strip-cell,
+  .strip-step,
+  .kb-key {
+    min-height: 44px;
+  }
+
+  .keyboard {
+    gap: 4px;
+  }
+
+  .action-btn {
+    min-height: 46px;
+  }
+
+  .challenge-bar {
+    padding-block: 0;
+  }
+}
